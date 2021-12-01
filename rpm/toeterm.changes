@@ -1,3 +1,7 @@
+* Thu Dec 2 2012 Matti Viljanen (direc85) 1.9.7-1
+- Fix binary file path in spec
+- Built with SDK 3.7.4 for 4.3.0.12
+
 * Sun May 30 2021 Matti Viljanen (direc85) 1.9.6-1
 - Add Polish translation (thanks, atlochowski)
 - Add language credits
