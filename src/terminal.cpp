@@ -760,6 +760,15 @@ void Terminal::ansiSequence(const QString& seq)
         scrollBack(params.at(0));
         break;
 
+    case 'X': // erase n characters
+        if (params.count() == 1) {
+            for (int i = 0; i < params[0]; i++)
+                insertAtCursor(' ', true, true);
+            setCursorPos(QPoint(cursorPos().x() - params[0], cursorPos().y()));
+        } else {
+            unhandled = true;
+        }
+        break;
     case 'c': // vt100 identification
         if(params.count()==0)
             params.append(0);
