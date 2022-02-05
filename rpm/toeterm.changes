@@ -1,4 +1,9 @@
-* Thu Dec 2 2012 Matti Viljanen (direc85) 1.9.7-1
+* Sat Feb 5 2022 Matti Viljanen (direc85) 1.9.8-1
+- Improve editing long lines in nano
+- Implement 'Z' ANSI escape (back tab)
+- Implement 'X' ANSI escape (erase x characters, copied from Fingerterm)
+
+* Thu Dec 2 2021 Matti Viljanen (direc85) 1.9.7-1
 - Fix binary file path in spec
 - Built with SDK 3.7.4 for 4.3.0.12
 
