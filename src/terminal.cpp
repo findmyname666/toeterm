@@ -895,26 +895,22 @@ void Terminal::ansiSequence(const QString& seq)
             if(params.contains(27))
                 iTermAttribs.currentAttrib &= ~attribNegative;
 
-            if(params.count() < 5) {
-                foreach(int p, params) {
-                    if(p >= 30 && p<= 37) {
-                        qDebug() << p;
-                        iTermAttribs.currentFgColor = iRenderer->color(p-30);
-                    }
-                    if(p >= 40 && p<= 47) {
-                        qDebug() << p;
-                        iTermAttribs.currentBgColor = iRenderer->color(p-40);
-                    }
+            foreach(int p, params) {
+                if(p >= 30 && p<= 37) {
+                    iTermAttribs.currentFgColor = iRenderer->color(p-30);
                 }
+                if(p >= 40 && p<= 47) {
+                    iTermAttribs.currentBgColor = iRenderer->color(p-40);
+                }
+            }
 
-                // high-intensity regular-weight extension (nonstandard)
-                foreach(int p, params) {
-                    if(p >= 90 && p<= 97) {
-                        iTermAttribs.currentFgColor = iRenderer->color(p-90+8);
-                    }
-                    if(p >= 100 && p<= 107) {
-                        iTermAttribs.currentBgColor = iRenderer->color(p-100+8);
-                    }
+            // high-intensity regular-weight extension (nonstandard)
+            foreach(int p, params) {
+                if(p >= 90 && p<= 97) {
+                    iTermAttribs.currentFgColor = iRenderer->color(p-90+8);
+                }
+                if(p >= 100 && p<= 107) {
+                    iTermAttribs.currentBgColor = iRenderer->color(p-100+8);
                 }
             }
 
