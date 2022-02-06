@@ -854,15 +854,25 @@ void Terminal::ansiSequence(const QString& seq)
         }
         if(params.count() > 0) {
             // xterm 256-colour support
-            if(params.count() > 1 && (params[0] == 38 || params[0] == 48)) {
-                if(params.count() > 2 && params[1] == 5 &&
+            if(params.count() > 2 && (params[0] == 38 || params[0] == 48)) {
+                if(params.count() == 2 && params[1] == 5 && // indexed 256-color
                    params[2] >= 0 && params[2] <= 255) {
                     if(params[0] == 38)
-                        iTermAttribs.currentFgColor = params[2];
+                        iTermAttribs.currentFgColor = iRenderer->color(params[2]);
                     else
-                        iTermAttribs.currentBgColor = params[2];
+                        iTermAttribs.currentBgColor = iRenderer->color(params[2]);
                 }
-                // TODO: 2;r;g;b for 24-bit colour support (Konsole etc)
+                else if(params.count() == 5 && params[1] == 2 && // true color
+                        params[2] >= 0 && params[2] <= 255 && // r
+                        params[3] >= 0 && params[3] <= 255 && // g
+                        params[4] >= 0 && params[4] <= 255) { // b
+                    if(params[0] == 38) {
+                        iTermAttribs.currentFgColor = QColor(params[2], params[3], params[4]);
+                    }
+                    else {
+                        iTermAttribs.currentBgColor = QColor(params[2], params[3], params[4]);
+                    }
+                }
                 break;
             }
 
@@ -885,22 +895,26 @@ void Terminal::ansiSequence(const QString& seq)
             if(params.contains(27))
                 iTermAttribs.currentAttrib &= ~attribNegative;
 
-            foreach(int p, params) {
-                if(p >= 30 && p<= 37) {
-                    iTermAttribs.currentFgColor = p-30;
+            if(params.count() < 5) {
+                foreach(int p, params) {
+                    if(p >= 30 && p<= 37) {
+                        qDebug() << p;
+                        iTermAttribs.currentFgColor = iRenderer->color(p-30);
+                    }
+                    if(p >= 40 && p<= 47) {
+                        qDebug() << p;
+                        iTermAttribs.currentBgColor = iRenderer->color(p-40);
+                    }
                 }
-                if(p >= 40 && p<= 47) {
-                    iTermAttribs.currentBgColor = p-40;
-                }
-            }
 
-            // high-intensity regular-weight extension (nonstandard)
-            foreach(int p, params) {
-                if(p >= 90 && p<= 97) {
-                    iTermAttribs.currentFgColor = p-90+8;
-                }
-                if(p >= 100 && p<= 107) {
-                    iTermAttribs.currentBgColor = p-100+8;
+                // high-intensity regular-weight extension (nonstandard)
+                foreach(int p, params) {
+                    if(p >= 90 && p<= 97) {
+                        iTermAttribs.currentFgColor = iRenderer->color(p-90+8);
+                    }
+                    if(p >= 100 && p<= 107) {
+                        iTermAttribs.currentBgColor = iRenderer->color(p-100+8);
+                    }
                 }
             }
 

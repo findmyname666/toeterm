@@ -123,6 +123,10 @@ void TextRender::updatePalette() {
     update();
 }
 
+QColor TextRender::color(int i) {
+    return (i >= 0 && i < iColorTable.size()) ? iColorTable.at(i) : QColor(128,128,128);
+}
+
 QColor TextRender::qColorFromHex(QString hex) {
     int r, g, b;
     char *sthex = colorScheme->value(hex).toString().toUtf8().data();
@@ -172,7 +176,7 @@ void TextRender::paint(QPainter* painter)
         QPoint cursor = cursorPixelPos();
         QSize csize = cursorPixelSize();
         painter->setPen(Qt::transparent);
-        painter->setBrush(iColorTable[iTerm->defaultFgColor]);
+        painter->setBrush(iTerm->defaultFgColor);
         painter->drawRect(cursor.x(), cursor.y(), csize.width(), csize.height());
     }
 
@@ -289,43 +293,23 @@ void TextRender::paintFromBuffer(QPainter* painter, QList<QList<TermChar> >& buf
 
 void TextRender::drawBgFragment(QPainter* painter, int x, int y, int width, TermChar style)
 {
-    int bg = style.bgColor;
-    int fg = style.fgColor;
-    if (style.attrib & attribNegative) {
-        int c = fg;
-        fg = bg;
-        bg = c;
-    }
+    QColor bg = (style.attrib & attribNegative) ? style.fgColor : style.bgColor;
 
     if (bg == iTerm->defaultBgColor)
         return;
 
-    painter->setBrush( iColorTable[bg] );
+    painter->setBrush(bg);
     painter->drawRect(x, y, width, iFontHeight);
 }
 
 void TextRender::drawTextFragment(QPainter* painter, int x, int y, QString text, TermChar style)
 {
-    int bg = style.bgColor;
-    int fg = style.fgColor;
-    if (style.attrib & attribNegative) {
-        int c = fg;
-        fg = bg;
-        bg = c;
-    }
-    if (style.attrib & attribBold) {
-        iFont.setBold(true);
-        painter->setFont(iFont);
-        if(fg < 8)
-            fg += 8;
-        if (fg == 257)
-            fg++;
-    } else if (iFont.bold()) {
-        iFont.setBold(false);
+    if ((style.attrib & attribBold) != iFont.bold()) {
+        iFont.setBold(style.attrib & attribBold);
         painter->setFont(iFont);
     }
 
-    painter->setPen( iColorTable[fg] );
+    painter->setPen((style.attrib & attribNegative) ? style.bgColor : style.fgColor);
     painter->drawText(x, y, text);
 }
 

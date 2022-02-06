@@ -61,6 +61,7 @@ public:
     Q_INVOKABLE QPoint cursorPixelPos();
     Q_INVOKABLE QSize cursorPixelSize();
 
+    QColor color(int i);
     QColor qColorFromHex(QString hex);
     void updatePalette();
     Q_INVOKABLE void loadColorScheme(QString layoutName);

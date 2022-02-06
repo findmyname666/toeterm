@@ -22,6 +22,7 @@
 
 #include <QtCore>
 #include <sailfishapp.h>
+#include <QColor>
 
 class TextRender;
 class PtyIFace;
@@ -30,8 +31,8 @@ class QQuickView;
 
 struct TermChar {
     QChar c;
-    int fgColor;
-    int bgColor;
+    QColor fgColor;
+    QColor bgColor;
     int attrib;
 };
 
@@ -47,8 +48,8 @@ struct TermAttribs {
     bool wrapAroundMode;
     bool originMode;
 
-    int currentFgColor;
-    int currentBgColor;
+    QColor currentFgColor;
+    QColor currentBgColor;
     int currentAttrib;
 };
 
@@ -102,8 +103,8 @@ public:
 
     TermChar zeroChar;
 
-    int defaultFgColor = 257;
-    int defaultBgColor = 256;
+    QColor defaultFgColor = QColor(192,192,192);
+    QColor defaultBgColor = QColor(0,0,0);
 
 signals:
     void cursorPosChanged(QPoint newPos);
