@@ -855,7 +855,7 @@ void Terminal::ansiSequence(const QString& seq)
         if(params.count() > 0) {
             // xterm 256-colour support
             if(params.count() > 2 && (params[0] == 38 || params[0] == 48)) {
-                if(params.count() == 2 && params[1] == 5 && // indexed 256-color
+                if(params.count() == 3 && params[1] == 5 && // indexed 256-color
                    params[2] >= 0 && params[2] <= 255) {
                     if(params[0] == 38)
                         iTermAttribs.currentFgColor = iRenderer->color(params[2]);
