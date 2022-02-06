@@ -1,4 +1,7 @@
-* Sun Feb 6 2022 Matti Viljanen (direc85 1.9.9-1
+* Sun Feb 6 2022 Matti Viljanen (direc85) 1.9.10-1
+- Fix broken 256-color support
+
+* Sun Feb 6 2022 Matti Viljanen (direc85) 1.9.9-1
 - Implement 24-bit color support (2;r;g;b)
 
 * Sat Feb 5 2022 Matti Viljanen (direc85) 1.9.8-1
