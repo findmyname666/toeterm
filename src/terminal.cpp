@@ -521,7 +521,7 @@ void Terminal::ansiSequence(const QString& seq)
         x++;
 
     QList<QString> tmp = seq.mid(x,seq.length()-x-1).split(';');
-    foreach(QString b, tmp) {
+    foreach(const QString &b, tmp) {
         bool ok=false;
         int t = b.toInt(&ok);
         if(ok) {
@@ -1315,7 +1315,7 @@ const QStringList Terminal::grabURLsFromBuffer()
     }
 
     /* http://blog.mattheworiordan.com/post/13174566389/url-regular-expression-for-links-with-or-without-the */
-    QRegularExpression re("("
+    static QRegularExpression re("("
                    "(" // brackets covering match for protocol (optional) and domain
                      "([A-Za-z]{3,9}:(?:\\/\\/)?)" // match protocol, allow in format http:// or mailto:
                      "(?:[\\-;:&=\\+\\$,\\w]+@)?" // allow something@ for email addresses

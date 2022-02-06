@@ -133,7 +133,7 @@ int main(int argc, char *argv[])
     // Assume every language comes with the "extra" (F1...F12) flavor.
     QStringList layouts;
     layouts << "english" << "russian" << "finnish" << "french" << "german" << "qwertz";
-    for(QString layout : layouts) {
+    foreach(const QString &layout, layouts) {
         copyFileFromResources(QString(":/data/%1.layout").arg(layout), QString(util.configPath()+"/%1.layout").arg(layout));
         copyFileFromResources(QString(":/data/%1_extra.layout").arg(layout), QString(util.configPath()+"/%1_extra.layout").arg(layout));
     }

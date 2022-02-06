@@ -232,7 +232,7 @@ void KeyLoader::getAvailableLayouts() {
     QStringList results = confDir.entryList(filter, QDir::Files|QDir::Readable, QDir::Name);
 
     allLayouts.clear();
-    foreach(QString s, results) {
+    foreach(const QString &s, results) {
         allLayouts << s.left(s.lastIndexOf('.'));
     }
 }
@@ -248,7 +248,7 @@ const QStringList KeyLoader::availableColorSchemes()
     QStringList results = confDir.entryList(filter, QDir::Files|QDir::Readable, QDir::Name);
 
     QStringList ret;
-    foreach(QString s, results) {
+    foreach(const QString &s, results) {
         ret << s.left(s.lastIndexOf('.'));
     }
 
