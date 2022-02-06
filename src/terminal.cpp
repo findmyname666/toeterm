@@ -1042,6 +1042,9 @@ void Terminal::ansiSequence(const QString& seq)
         setCursorPos(QPoint( 1, iMarginTop ));
         break;
 
+    case 't': // window manipulation (XTWINOPS)
+        break;
+
     default:
         unhandled=true;
         break;
