@@ -855,14 +855,16 @@ void Terminal::ansiSequence(const QString& seq)
         if(params.count() > 0) {
             // xterm 256-colour support
             if(params.count() > 2 && (params[0] == 38 || params[0] == 48)) {
-                if(params.count() == 3 && params[1] == 5 && // indexed 256-color
+                // indexed 256-color
+                if(params.count() == 3 && params[1] == 5 &&
                    params[2] >= 0 && params[2] <= 255) {
                     if(params[0] == 38)
                         iTermAttribs.currentFgColor = iRenderer->color(params[2]);
                     else
                         iTermAttribs.currentBgColor = iRenderer->color(params[2]);
                 }
-                else if(params.count() == 5 && params[1] == 2 && // true color
+                // truecolor (KDE konsole)
+                else if(params.count() == 5 && params[1] == 2 &&
                         params[2] >= 0 && params[2] <= 255 && // r
                         params[3] >= 0 && params[3] <= 255 && // g
                         params[4] >= 0 && params[4] <= 255) { // b
@@ -871,6 +873,19 @@ void Terminal::ansiSequence(const QString& seq)
                     }
                     else {
                         iTermAttribs.currentBgColor = QColor(params[2], params[3], params[4]);
+                    }
+                }
+                // truecolor (ISO-8613-6)
+                else if(params.count() == 6 && params[1] == 2 &&
+                        // params[2] is color space identifier - ignored
+                        params[3] >= 0 && params[3] <= 255 && // r
+                        params[4] >= 0 && params[4] <= 255 && // g
+                        params[5] >= 0 && params[5] <= 255) { // b
+                    if(params[0] == 38) {
+                        iTermAttribs.currentFgColor = QColor(params[3], params[4], params[5]);
+                    }
+                    else {
+                        iTermAttribs.currentBgColor = QColor(params[3], params[4], params[5]);
                     }
                 }
                 break;
