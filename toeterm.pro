@@ -7,7 +7,8 @@ VER = 1.9.10
 REL = 1
 
 VERSION = $${VER}-$${REL}
-$$system(bash update-spec-version.sh $$TARGET $$VER $$REL)
+# This doesn't get executed anymore, for whatever reason.
+# CMD_OUT = $$system(bash update-spec-version.sh $$TARGET $$VER $$REL)
 DEFINES += APP_VERSION=\"\\\"$$VERSION\\\"\"
 DEFINES += APP_NAME=\"\\\"$$TARGET\\\"\"
 
@@ -28,7 +29,9 @@ SOURCES += \
     src/util.cpp \
     src/keyloader.cpp
 
-OTHER_FILES += qml/*
+OTHER_FILES += \
+    qml/* \
+    update-spec-version.sh
 
 RESOURCES += \
     resources.qrc
