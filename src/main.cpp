@@ -58,6 +58,7 @@ int main(int argc, char *argv[])
         //exit(1);
     } else if( pid==0 ) {
         setenv("TERM", settings->value("terminal/envVarTERM").toByteArray(), 1);
+        setenv("COLORTERM", settings->value("terminal/envVarCOLORTERM").toByteArray(), 1);
 
         QString execCmd;
         for(int i=0; i<argc-1; i++) {
@@ -210,6 +211,8 @@ void defaultSettings(QSettings* settings)
 
     if(!settings->contains("terminal/envVarTERM"))
         settings->setValue("terminal/envVarTERM", "xterm-256color");
+    if(!settings->contains("terminal/envVarCOLORTERM"))
+        settings->setValue("terminal/envVarCOLORTERM", "truecolor");
     if(!settings->contains("terminal/charset"))
         settings->setValue("terminal/charset", "UTF-8");
 
