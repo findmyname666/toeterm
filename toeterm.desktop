@@ -5,3 +5,6 @@ Name=ToeTerm
 Categories=Utility
 Exec=/usr/bin/invoker --single-instance --type=e /usr/bin/toeterm
 Icon=toeterm
+
+[X-Sailjail]
+Sandboxing=Disabled
