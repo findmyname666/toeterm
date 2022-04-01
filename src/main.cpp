@@ -44,9 +44,24 @@ extern "C" {
 
 void defaultSettings(QSettings* settings);
 void copyFileFromResources(QString from, QString to);
+void printVersionString();
+void printHelpText();
 
 int main(int argc, char *argv[])
 {
+    if(argc > 1) {
+        if(!strcmp("--help", argv[1])) {
+            printVersionString();
+            printf("\n");
+            printHelpText();
+            exit(0);
+        }
+        if(!strcmp("--version", argv[1])) {
+            printVersionString();
+            exit(0);
+        }
+    }
+
     QSettings *settings = new QSettings(QDir::homePath()+"/.config/ToeTerm/settings.ini", QSettings::IniFormat);
     defaultSettings(settings);
 
@@ -285,3 +300,29 @@ void copyFileFromResources(QString from, QString to)
         }
     }
 }
+
+void printVersionString() {
+    printf("ToeTerm " APP_VERSION "\n");
+}
+
+void printHelpText() {
+    printf( "Feature-rich terminal application for Sailfish OS.\n"
+            "Usage: \n"
+            "  toeterm [--help|--version]\n"
+            "  toeterm [-e <cmd> [<params>]]\n"
+            "\n"
+            "Options:\n"
+            "  --help         Display text and exit\n"
+            "  --version      Print version and exit\n"
+            "  -e <cmd> [<params ...>]\n"
+            "                 Start ToeTerm and run the command.\n"
+            "\n"
+            "The first parameter of '-e' is the binary or script to\n"
+            "run, and any following arguments are passed to it.\n"
+            "This overrides the gen/execCmd setting value.\n"
+            "\n"
+            "If no arguments are given, ToeTerm start and runs\n"
+            "the default shell of the user.\n");
+}
+
+
