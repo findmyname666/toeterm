@@ -178,8 +178,10 @@ int main(int argc, char *argv[])
     view->setSource(QUrl("qrc:/qml/Main.qml"));
 
     QObject *root = view->rootObject();
-    if(!root)
-        fprintf(stderr, "no root object - qml error\n");
+    if(!root) {
+        fprintf(stderr, "no root object from qqmlcontext\n");
+        exit(1);
+    }
 
     QObject* win = root->findChild<QObject*>("window");
 
