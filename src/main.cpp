@@ -77,18 +77,83 @@ int main(int argc, char *argv[])
         setenv("COLORTERM", settings->value("terminal/envVarCOLORTERM").toByteArray(), 1);
 
         QString execCmd;
-        for(int i=0; i<argc-1; i++) {
-            if( QString(argv[i]) == "-e" )
+
+        // If -e ... was given, start it or fail.
+        for(int i = 0; i < argc; i++) {
+            if(!strcmp(argv[i], "-e")) {
+                if(i == (argc - 1)) {
+                    fprintf(stderr, "String expected after '-e', got nothing\n");
+                    exit(1);
+                }
                 execCmd = QString(argv[i+1]);
+                if(!QFile::exists(execCmd)) {
+                    fprintf(stderr, "Error: command '%s' not found\n", execCmd.toUtf8().constData());
+                    exit(1);
+                }
+            }
         }
+
+        // If not, see if the execCmd is set
         if(execCmd.isEmpty()) {
             execCmd = settings->value("gen/execCmd").toString();
+            if(!execCmd.isEmpty()) {
+                fprintf(stderr, "Warning: '%s' (gen/execCmd) not found\n", execCmd.toUtf8().constData());
+            }
         }
-        if(execCmd.isEmpty()) {
-            // execute the user's default shell
+
+        // If not, or ir doesn't exist, execute default shell
+        if(execCmd.isEmpty() || !QFile::exists(execCmd)) {
+
+            // Execute the user's default shell
             passwd *pwdstruct = getpwuid(getuid());
             execCmd = QString(pwdstruct->pw_shell);
-            execCmd.append(" --login");
+
+            // If the default shell nor gen/execCmd is not found,
+            // and users is nemo/defaultuser, fallback to /etc/shells
+            if(!QFile::exists(execCmd) && pwdstruct->pw_uid == 100000) {
+
+                // Make sure the login shell would have the user to login for security.
+                // This still makes recovery from broken shell possible.
+                if(execCmd.contains("nologin")
+                        || execCmd.contains("shutdown")
+                        || execCmd.contains("false")
+                        || execCmd.contains("sync")
+                        || execCmd.contains("halt")) {
+                    fprintf(stderr, "Error: login is disabled\n");
+                    exit(1);
+                }
+
+                fprintf(stderr, "Warning: default shell '%s' not found\n", execCmd.toUtf8().constData());
+                QFile shells("/etc/shells");
+                shells.open(QFile::ReadOnly);
+                if(shells.isOpen()) {
+                    QString shell;
+                    while(!(shell = shells.readLine().trimmed()).isEmpty()) {
+                        if(shell != "/" && QFile::exists(shell)) {
+                            execCmd = QString(shell);
+                            fprintf(stderr, "Warning: using '%s' instead\n", shell.toUtf8().constData());
+                            break;
+                        }
+                    }
+                }
+                else {
+                    fprintf(stderr, "Warning: could not open /etc/shells\n");
+                    fprintf(stderr, "Warning: Trying /bin/sh blindly\n");
+                    execCmd = QString("/bin/sh");
+                }
+
+                if(!QFile::exists(execCmd)) {
+                    fprintf(stderr, "Error: could not find a shell to launch\n");
+                    exit(1);
+                }
+            }
+            if(QFile::exists(execCmd)) {
+                execCmd.append(" --login");
+            }
+            else {
+                fprintf(stderr, "Error: default shell not found\n");
+                exit(1);
+            }
         }
 
         if(settings)
