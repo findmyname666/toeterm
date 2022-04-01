@@ -216,74 +216,53 @@ int main(int argc, char *argv[])
 
 void defaultSettings(QSettings* settings)
 {
-    if(!settings->contains("gen/execCmd"))
-        settings->setValue("gen/execCmd", "");
-    if(!settings->contains("gen/visualBell"))
-        settings->setValue("gen/visualBell", true);
-    if(!settings->contains("gen/backgroundBellNotify"))
-        settings->setValue("gen/backgroundBellNotify", true);
-    if(!settings->contains("gen/grabUrlsFromBackbuffer"))
-        settings->setValue("gen/grabUrlsFromBackbuffer", false);
+    static const QMap<QString,QVariant> defaults {
 
-    if(!settings->contains("terminal/envVarTERM"))
-        settings->setValue("terminal/envVarTERM", "xterm-256color");
-    if(!settings->contains("terminal/envVarCOLORTERM"))
-        settings->setValue("terminal/envVarCOLORTERM", "truecolor");
-    if(!settings->contains("terminal/charset"))
-        settings->setValue("terminal/charset", "UTF-8");
+        { "gen/backgroundBellNotify", true },
+        { "gen/execCmd", "" },
+        { "gen/grabUrlsFromBackbuffer", false },
+        { "gen/visualBell", true },
 
-    if(!settings->contains("ui/keyboardLayout"))
-        settings->setValue("ui/keyboardLayout", "english");
-    if(!settings->contains("ui/disabledKeyboardLayouts"))
-        settings->setValue("ui/disabledKeyboardLayouts", "");
-    if(!settings->contains("ui/fontFamily"))
-        settings->setValue("ui/fontFamily", "monospace");
-    if(!settings->contains("ui/fontSize"))
-        settings->setValue("ui/fontSize", 11);
-    if(!settings->contains("ui/maxFontSize"))
-        settings->setValue("ui/maxFontSize", 35);
-    if(!settings->contains("ui/showBackground"))
-        settings->setValue("ui/showBackground", false);
-    if(!settings->contains("ui/colorScheme"))
-        settings->setValue("ui/colorScheme", "Default");
-    if(!settings->contains("ui/allowSwipe"))
-        settings->setValue("ui/allowSwipe", "auto");   // "true", "false", "auto"
-    if(!settings->contains("ui/keyboardFadeOutDelay"))
-        settings->setValue("ui/keyboardFadeOutDelay", 4000);
-    if(!settings->contains("ui/showExtraLinesFromCursor"))
-        settings->setValue("ui/showExtraLinesFromCursor", 2);
-    if(!settings->contains("ui/dockLineviewToTop"))
-        settings->setValue("ui/dockLineviewToTop", false);
-    if(!settings->contains("ui/allowedOrientations"))
-        settings->setValue("ui/allowedOrientations", 15); // Orientation.All
-    if(!settings->contains("ui/vkbShowMethod"))
-        settings->setValue("ui/vkbShowMethod", "move");  // "fade", "move", "off"
-    if(!settings->contains("ui/keyPressFeedback"))
-        settings->setValue("ui/keyPressFeedback", true);
-    if(!settings->contains("ui/dragMode"))
-        settings->setValue("ui/dragMode", "scroll");  // "gestures, "scroll", "select" ("off" would also be ok)
-    if(!settings->contains("ui/specialKeys"))
-        settings->setValue("ui/specialKeys", false);
+        { "gestures/panDownCommand", "\\e[5~" },
+        { "gestures/panDownTitle", "Page Up" },
+        { "gestures/panLeftCommand", "\\e\\e[C" },
+        { "gestures/panLeftTitle", "Alt-Right" },
+        { "gestures/panRightCommand", "\\e\\e[D" },
+        { "gestures/panRightTitle", "Alt-Left" },
+        { "gestures/panUpCommand", "\\e[6~" },
+        { "gestures/panUpTitle", "Page Down" },
 
-    if(!settings->contains("state/createdByVersion"))
-        settings->setValue("state/createdByVersion", "1.6");
+        { "state/createdByVersion", APP_VERSION },
 
-    if(!settings->contains("gestures/panLeftTitle"))
-        settings->setValue("gestures/panLeftTitle", "Alt-Right");
-    if(!settings->contains("gestures/panLeftCommand"))
-        settings->setValue("gestures/panLeftCommand", "\\e\\e[C");
-    if(!settings->contains("gestures/panRightTitle"))
-        settings->setValue("gestures/panRightTitle", "Alt-Left");
-    if(!settings->contains("gestures/panRightCommand"))
-        settings->setValue("gestures/panRightCommand", "\\e\\e[D");
-    if(!settings->contains("gestures/panUpTitle"))
-        settings->setValue("gestures/panUpTitle", "Page Down");
-    if(!settings->contains("gestures/panUpCommand"))
-        settings->setValue("gestures/panUpCommand", "\\e[6~");
-    if(!settings->contains("gestures/panDownTitle"))
-        settings->setValue("gestures/panDownTitle", "Page Up");
-    if(!settings->contains("gestures/panDownCommand"))
-        settings->setValue("gestures/panDownCommand", "\\e[5~");
+        { "terminal/charset", "UTF-8" },
+        { "terminal/envVarCOLORTERM", "truecolor" },
+        { "terminal/envVarTERM", "xterm-256color" },
+
+        { "ui/allowedOrientations", 15 }, // Orientation.All
+        { "ui/allowSwipe", "auto" },   // "true", "false", "auto"
+        { "ui/colorScheme", "Default" },
+        { "ui/disabledKeyboardLayouts", "" },
+        { "ui/dockLineviewToTop", false },
+        { "ui/dragMode", "scroll" },  // "gestures, "scroll", "select" ("off" would also be ok)
+        { "ui/fontFamily", "monospace" },
+        { "ui/fontSize", 11 }, // TODO: make this relative to screen size
+        { "ui/keyboardFadeOutDelay", 4000 },
+        { "ui/keyboardLayout", "english" }, // lowercase
+        { "ui/keyPressFeedback", true },
+        { "ui/maxFontSize", 35 }, // TODO: make this relative to screen size
+        { "ui/showBackground", false },
+        { "ui/showExtraLinesFromCursor", 2 },
+        { "ui/specialKeys", false },
+        { "ui/vkbShowMethod", "move" },  // "fade", "move", "off"
+    };
+
+    auto item = defaults.constBegin();
+    while(item != defaults.constEnd()){
+        if(!settings->contains(item.key())) {
+            settings->setValue(item.key(), item.value());
+        }
+        item++;
+    }
 }
 
 void copyFileFromResources(QString from, QString to)
