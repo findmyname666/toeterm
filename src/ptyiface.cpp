@@ -65,7 +65,7 @@ PtyIFace::PtyIFace(int pid, int masterFd, Terminal *term, QString charset, QObje
 
     if(!iTerm || childProcessQuit) {
         iFailed = true;
-        qFatal("PtyIFace: null Terminal pointer");
+        fprintf(stderr, "PtyIFace: null Terminal pointer\n");
     }
 
     iTerm->setPtyIFace(this);
@@ -84,7 +84,7 @@ PtyIFace::PtyIFace(int pid, int masterFd, Terminal *term, QString charset, QObje
     if (!iTextCodec)
         iTextCodec = QTextCodec::codecForName("UTF-8");
     if (!iTextCodec)
-        qFatal("No valid text codec");
+        fprintf(stderr, "No valid text codec\n");
 }
 
 PtyIFace::~PtyIFace()
@@ -134,7 +134,7 @@ void PtyIFace::writeTerm(const QByteArray &chars)
 
     int ret = write(iMasterFd, chars, static_cast<unsigned int>(chars.size()));
     if(ret != chars.size())
-        qDebug() << "write error!";
+        fprintf(stderr, "write error!\n");
 }
 
 void PtyIFace::readTerm(QByteArray &chars)

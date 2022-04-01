@@ -20,7 +20,6 @@
 */
 
 #include <QtCore>
-#include <QDebug>
 
 #include "keyloader.h"
 #include "util.h"

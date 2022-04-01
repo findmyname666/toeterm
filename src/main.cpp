@@ -65,13 +65,14 @@ int main(int argc, char *argv[])
     QSettings *settings = new QSettings(QDir::homePath()+"/.config/ToeTerm/settings.ini", QSettings::IniFormat);
     defaultSettings(settings);
 
-    // fork the child process before creating QGuiApplication
+    // Fork the child process before creating QGuiApplication
     int socketM;
     int pid = forkpty(&socketM,nullptr,nullptr,nullptr);
-    if( pid==-1 ) {
-        qFatal("forkpty failed");
-        //exit(1);
-    } else if( pid==0 ) {
+
+    if( pid == -1 ) {
+        fprintf(stderr, "forkpty failed\n");
+    }
+    else if(pid == 0) {
         setenv("TERM", settings->value("terminal/envVarTERM").toByteArray(), 1);
         setenv("COLORTERM", settings->value("terminal/envVarCOLORTERM").toByteArray(), 1);
 
@@ -163,7 +164,7 @@ int main(int argc, char *argv[])
         settings->setValue("ui/keyboardLayout", "english");
         ret = keyLoader.loadLayout(":/data/english.layout");
         if(!ret)
-            qFatal("failure loading keyboard layout");
+            fprintf(stderr, "failure loading keyboard layout\n");
     }
 
     keyLoader.getAvailableLayouts();
@@ -178,7 +179,7 @@ int main(int argc, char *argv[])
 
     QObject *root = view->rootObject();
     if(!root)
-        qFatal("no root object - qml error");
+        fprintf(stderr, "no root object - qml error\n");
 
     QObject* win = root->findChild<QObject*>("window");
 
@@ -201,7 +202,7 @@ int main(int argc, char *argv[])
                        settings->value("terminal/charset").toString());
 
     if( ptyiface.failed() )
-        qFatal("pty failure");
+        fprintf(stderr, "pty failure\n");
 
     context->setContextProperty( "ptyiface", &ptyiface );
 
@@ -296,7 +297,7 @@ void copyFileFromResources(QString from, QString to)
             newToFile.write( reinterpret_cast<const char*>(res.data()) );
             newToFile.close();
         } else {
-            qFatal("failed to copy default config from resources");
+            fprintf(stderr, "failed to copy default config from resources\n");
         }
     }
 }

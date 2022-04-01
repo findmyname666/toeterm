@@ -26,7 +26,6 @@
 #include <QtDBus/QDBusInterface>
 #include <QGuiApplication>
 #include <QQuickView>
-#include <QDebug>
 
 #include "terminal.h"
 #include "util.h"

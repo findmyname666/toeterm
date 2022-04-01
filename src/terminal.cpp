@@ -21,7 +21,6 @@
 
 #include <QGuiApplication>
 #include <QClipboard>
-#include <QDebug>
 
 #include "terminal.h"
 #include "ptyiface.h"
@@ -65,7 +64,7 @@ void Terminal::setRenderer(TextRender* tr)
         connect(this, SIGNAL(cursorPosChanged(QPoint)), tr, SLOT(redraw()));
         connect(this, SIGNAL(termSizeChanged(QSize)), tr, SLOT(redraw()));
     } else {
-        qDebug() << "warning: null text renderer";
+        fprintf(stderr, "warning: null text renderer\n");
     }
 }
 
@@ -73,7 +72,7 @@ void Terminal::setPtyIFace(PtyIFace *pty)
 {
     iPtyIFace = pty;
     if(!pty) {
-        qDebug() << "warning: null pty iface";
+        fprintf(stderr, "warning: null pty iface\n");
     }
 }
 
@@ -268,7 +267,7 @@ void Terminal::keyPress(int key, unsigned int modifiers)
 void Terminal::insertInBuffer(const QString& chars)
 {
     if(iTermSize.isNull()) {
-        qDebug() << "null size terminal";
+        fprintf(stderr, "null size terminal\n");
         return;
     }
 
@@ -373,7 +372,7 @@ void Terminal::insertInBuffer(const QString& chars)
                 else if (latin==ch_ESC)
                     escape=0;
                 else if (latin != 0)
-                    qDebug() << "unprintable char" << int(latin);
+                    fprintf(stderr, "unprintable char %c\n", latin);
             }
         }
     }
@@ -436,7 +435,7 @@ void Terminal::clearAt(QPoint pos)
     if(pos.y() <= 0 || pos.y()-1 > buffer().size() ||
             pos.x() <= 0 || pos.x()-1 > buffer()[pos.y()-1].size())
     {
-        qDebug() << "warning: trying to clear char out of bounds";
+        fprintf(stderr, "Warning: trying to clear char out of bounds\n");
         return;
     }
 
@@ -1061,8 +1060,16 @@ void Terminal::ansiSequence(const QString& seq)
         break;
     }
 
-    if (unhandled)
-        qDebug() << "unhandled ansi sequence " << cmdChar << params << extra;
+    if (unhandled) {
+        fprintf(stderr, "unhandled ansi sequence '%c' (", cmdChar.toLatin1());
+        if(params.count() > 0) {
+            fprintf(stderr, "%i",params.at(0));
+            for(int i = 1; i < params.count(); i++) {
+                fprintf(stderr, ",%i",params.at(i));
+            }
+        }
+        fprintf(stderr, ") \"%s\"\n", extra.toUtf8().constData());
+    }
 }
 
 void Terminal::oscSequence(const QString& seq)
@@ -1079,7 +1086,7 @@ void Terminal::oscSequence(const QString& seq)
         return;
     }
 
-    qDebug() << "unhandled OSC" << seq;
+    fprintf(stderr, "unhandled OSC %s\n", seq.toUtf8().constData());
 }
 
 void Terminal::escControlChar(const QString& seq)
@@ -1146,7 +1153,7 @@ void Terminal::escControlChar(const QString& seq)
         iUtil->bellAlert();
     }
     else {
-        qDebug() << "unhandled escape code ESC" << seq;
+        fprintf(stderr, "unhandled escape code ESC %s\n", seq.toUtf8().constData());
     }
 }
 
@@ -1491,7 +1498,7 @@ void Terminal::copySelectionToClipboard()
         }
     }
 
-    //qDebug() << text.trimmed();
+    // fprintf(stderr, "%s\n", text.trimmed().toUtf8().constData());
 
     cb->setText(text.trimmed());
 }

@@ -24,8 +24,6 @@
 #include "terminal.h"
 #include "util.h"
 
-#include <QDebug>
-
 TextRender::TextRender(QQuickItem *parent) :
     QQuickPaintedItem(parent),
     iTerm(nullptr),
@@ -119,7 +117,7 @@ void TextRender::updatePalette() {
     iColorTable.append(qColorFromHex("colors/fgColor"));
     iColorTable.append(qColorFromHex("colors/bdColor"));
     if(iColorTable.size() != 256+3)
-        qFatal("invalid color table");
+        fprintf(stderr, "invalid color table\n");
     update();
 }
 
@@ -321,7 +319,7 @@ void TextRender::redraw()
 void TextRender::setTerminal(Terminal *term)
 {
     if (!iUtil)
-        qFatal("textrender: util class not set");
+        fprintf(stderr, "textrender: util class not set\n");
 
     iTerm = term;
 
