@@ -1,3 +1,10 @@
+* Mon Mar 6 2022 Matti Viljanen (direc85) 1.9.12-1
+- Add --help and --version support
+- Don't use QDebug but printf
+- Simplify storing default settings in code
+- Fix possible null pointer exception
+- Try to login even if default shell is missing
+
 * Sun Mar 6 2022 Matti Viljanen (direc85) 1.9.11-1
 - Add ISO-8613-6 24-bit color support (2;s;r;g;b)
 - Add COLORTERM environmental variable
