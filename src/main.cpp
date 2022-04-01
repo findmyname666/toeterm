@@ -101,6 +101,8 @@ int main(int argc, char *argv[])
             }
         }
 
+        delete settings; // don't need 'em here
+
         // If not, or ir doesn't exist, execute default shell
         if(execCmd.isEmpty() || !QFile::exists(execCmd)) {
 
@@ -155,9 +157,6 @@ int main(int argc, char *argv[])
                 exit(1);
             }
         }
-
-        if(settings)
-            delete settings; // don't need 'em here
 
         QStringList execParts = execCmd.split(' ', QString::SkipEmptyParts);
         if(execParts.length()==0)
