@@ -1,4 +1,14 @@
-* Mon Mar 6 2022 Matti Viljanen (direc85) 1.9.12-1
+* Fri Apr 15 2022 Matti Viljanen (direc85) 1.9.13-1
+- Autostart command (execCmd) is configurable in UI
+- Fix false warning when execCmd was configured
+- Actions can be created, edited and deleted
+- Provide more helpful example actions
+- Don't use menu.xml or xml data models
+- Hide copy/paste buttons when not clickable
+- Improve settings page header texts
+- QML, translations and changelog correctness fixes
+
+* Sat Apr 2 2022 Matti Viljanen (direc85) 1.9.12-1
 - Add --help and --version support
 - Don't use QDebug but printf
 - Simplify storing default settings in code

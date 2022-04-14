@@ -42,42 +42,42 @@
 <context>
     <name>ActionPage</name>
     <message>
-        <location filename="../qml/ActionPage.qml" line="35"/>
+        <location filename="../qml/ActionPage.qml" line="37"/>
         <source>Add new action</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ActionPage.qml" line="35"/>
+        <location filename="../qml/ActionPage.qml" line="37"/>
         <source>Edit action</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ActionPage.qml" line="40"/>
+        <location filename="../qml/ActionPage.qml" line="42"/>
         <source>Name of the action</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ActionPage.qml" line="47"/>
+        <location filename="../qml/ActionPage.qml" line="49"/>
         <source>Command to run</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ActionPage.qml" line="52"/>
+        <location filename="../qml/ActionPage.qml" line="54"/>
         <source>Disable action by window title</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ActionPage.qml" line="59"/>
+        <location filename="../qml/ActionPage.qml" line="61"/>
         <source>Enter the command in one line of text.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ActionPage.qml" line="59"/>
+        <location filename="../qml/ActionPage.qml" line="61"/>
         <source>Here are some helpers:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ActionPage.qml" line="70"/>
+        <location filename="../qml/ActionPage.qml" line="72"/>
         <source>In order to pass the ASCii &apos;escape&apos; &quot;%1&quot; to terminal as a string, write it as &quot;%2&quot; instead.</source>
         <translation type="unfinished"></translation>
     </message>
