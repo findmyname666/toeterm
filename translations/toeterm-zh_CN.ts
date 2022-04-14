@@ -166,147 +166,152 @@
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="301"/>
+        <location filename="../qml/SettingsMenu.qml" line="302"/>
+        <source>Run command after startup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsMenu.qml" line="323"/>
         <source>Allowed orientations</source>
         <translation>屏幕显示方向</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="302"/>
+        <location filename="../qml/SettingsMenu.qml" line="324"/>
         <source>All</source>
         <translation>所有</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="303"/>
+        <location filename="../qml/SettingsMenu.qml" line="325"/>
         <source>Portrait</source>
         <translation>仅竖屏</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="304"/>
+        <location filename="../qml/SettingsMenu.qml" line="326"/>
         <source>Landscape</source>
         <translation>仅横屏</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="305"/>
+        <location filename="../qml/SettingsMenu.qml" line="327"/>
         <source>Portrait inverted</source>
         <translation>竖屏可旋转</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="306"/>
+        <location filename="../qml/SettingsMenu.qml" line="328"/>
         <source>Landscape inverted</source>
         <translation>横屏可旋转</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="361"/>
+        <location filename="../qml/SettingsMenu.qml" line="383"/>
         <source>Font size</source>
         <translation>字体大小</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="380"/>
+        <location filename="../qml/SettingsMenu.qml" line="402"/>
         <source>Drag mode</source>
         <translation>拖拽模式</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="386"/>
+        <location filename="../qml/SettingsMenu.qml" line="408"/>
         <source>Gestures</source>
         <translation>手势</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="386"/>
+        <location filename="../qml/SettingsMenu.qml" line="408"/>
         <source>Scroll</source>
         <translation>页面滚动</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="386"/>
+        <location filename="../qml/SettingsMenu.qml" line="408"/>
         <source>Select</source>
         <translation>选择</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="396"/>
+        <location filename="../qml/SettingsMenu.qml" line="418"/>
         <source>Keyboard behavior</source>
         <translation>键盘行为</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="402"/>
+        <location filename="../qml/SettingsMenu.qml" line="424"/>
         <source>Off</source>
         <translation>下移</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="402"/>
+        <location filename="../qml/SettingsMenu.qml" line="424"/>
         <source>Fade</source>
         <translation>淡出</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="402"/>
+        <location filename="../qml/SettingsMenu.qml" line="424"/>
         <source>Move</source>
         <translation>移动</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="412"/>
+        <location filename="../qml/SettingsMenu.qml" line="434"/>
         <source>Keyboard delay</source>
         <translation>键盘延迟</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="416"/>
+        <location filename="../qml/SettingsMenu.qml" line="438"/>
         <source>ms</source>
         <translation>毫米</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="416"/>
+        <location filename="../qml/SettingsMenu.qml" line="438"/>
         <source>No delay</source>
         <translation>无延迟</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="430"/>
+        <location filename="../qml/SettingsMenu.qml" line="452"/>
         <source>Highlight box extra lines</source>
         <translation>高亮框边线</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="446"/>
+        <location filename="../qml/SettingsMenu.qml" line="468"/>
         <source>Highlight box position</source>
         <translation>高亮框位置</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="447"/>
+        <location filename="../qml/SettingsMenu.qml" line="469"/>
         <source>top</source>
         <translation>顶部</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="448"/>
+        <location filename="../qml/SettingsMenu.qml" line="470"/>
         <source>bottom</source>
         <translation>底部</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="478"/>
+        <location filename="../qml/SettingsMenu.qml" line="500"/>
         <source>Keyboard feedback</source>
         <translation>键盘振动反馈</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="484"/>
+        <location filename="../qml/SettingsMenu.qml" line="506"/>
         <source>Charset</source>
         <translation>字符集</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="493"/>
+        <location filename="../qml/SettingsMenu.qml" line="515"/>
         <source>Custom</source>
         <translation>自定义</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="513"/>
+        <location filename="../qml/SettingsMenu.qml" line="535"/>
         <source>Apply with Enter key</source>
         <translation>按下 Enter 键以应用</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="514"/>
+        <location filename="../qml/SettingsMenu.qml" line="536"/>
         <source>Custom charset</source>
         <translation>自定义字符集</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="530"/>
+        <location filename="../qml/SettingsMenu.qml" line="552"/>
         <source>Transparent background</source>
         <translation>透明背景</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="542"/>
+        <location filename="../qml/SettingsMenu.qml" line="564"/>
         <source>Color scheme</source>
         <translation>颜色设计</translation>
     </message>

@@ -295,6 +295,27 @@ Page {
                 buttonHeight: Theme.iconSizeLarge
                 title: qsTr("Settings")
                 content.sourceComponent: Column {
+                    TextField {
+                        id: execCmdField
+                        text: util.settingsValue("gen/execCmd")
+                        label: qsTr("Run command after startup")
+                        onTextChanged: execCmdTimer.start()
+                        property string originalText: util.settingsValue("gen/execCmd")
+
+                        Timer {
+                            id: execCmdTimer
+                            interval: 1000
+                            running: false
+                            repeat: false
+                            onTriggered: {
+                                if(execCmdField.originalText !== execCmdField.text) {
+                                    execCmdField.originalText = execCmdField.text
+                                    util.setSettingsValue("gen/execCmd", execCmdField.originalText)
+                                    console.log("Saved!")
+                                }
+                            }
+                        }
+                    }
                     ComboBox {
                         id: orientationCombo
                         width: parent.width
