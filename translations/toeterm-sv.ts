@@ -166,152 +166,152 @@
         <translation>Inställningar</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="302"/>
+        <location filename="../qml/SettingsMenu.qml" line="301"/>
         <source>Run command after startup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="323"/>
+        <location filename="../qml/SettingsMenu.qml" line="322"/>
         <source>Allowed orientations</source>
         <translation>Tillåtna orienteringar</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="324"/>
+        <location filename="../qml/SettingsMenu.qml" line="323"/>
         <source>All</source>
         <translation>Alla</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="325"/>
+        <location filename="../qml/SettingsMenu.qml" line="324"/>
         <source>Portrait</source>
         <translation>Stående</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="326"/>
+        <location filename="../qml/SettingsMenu.qml" line="325"/>
         <source>Landscape</source>
         <translation>Liggande</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="327"/>
+        <location filename="../qml/SettingsMenu.qml" line="326"/>
         <source>Portrait inverted</source>
         <translation>Inverterat stående</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="328"/>
+        <location filename="../qml/SettingsMenu.qml" line="327"/>
         <source>Landscape inverted</source>
         <translation>Inverterat liggande</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="383"/>
+        <location filename="../qml/SettingsMenu.qml" line="382"/>
         <source>Font size</source>
         <translation>Teckenstorlek</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="402"/>
+        <location filename="../qml/SettingsMenu.qml" line="401"/>
         <source>Drag mode</source>
         <translation>Dragläge</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="408"/>
+        <location filename="../qml/SettingsMenu.qml" line="407"/>
         <source>Gestures</source>
         <translation>Gester</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="408"/>
+        <location filename="../qml/SettingsMenu.qml" line="407"/>
         <source>Scroll</source>
         <translation>Skrolla</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="408"/>
+        <location filename="../qml/SettingsMenu.qml" line="407"/>
         <source>Select</source>
         <translation>Markera</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="418"/>
+        <location filename="../qml/SettingsMenu.qml" line="417"/>
         <source>Keyboard behavior</source>
         <translation>Tangentbordsbeteende</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="424"/>
+        <location filename="../qml/SettingsMenu.qml" line="423"/>
         <source>Off</source>
         <translation>Av</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="424"/>
+        <location filename="../qml/SettingsMenu.qml" line="423"/>
         <source>Fade</source>
         <translation>Tona</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="424"/>
+        <location filename="../qml/SettingsMenu.qml" line="423"/>
         <source>Move</source>
         <translation>Flytta</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="434"/>
+        <location filename="../qml/SettingsMenu.qml" line="433"/>
         <source>Keyboard delay</source>
         <translation>Tangentbordsfördröjning</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="438"/>
+        <location filename="../qml/SettingsMenu.qml" line="437"/>
         <source>No delay</source>
         <translation>Ingen fördröjning</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="438"/>
+        <location filename="../qml/SettingsMenu.qml" line="437"/>
         <source>ms</source>
         <translation>ms</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="452"/>
+        <location filename="../qml/SettingsMenu.qml" line="451"/>
         <source>Highlight box extra lines</source>
         <translation>Markeringsruta extra rader</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="468"/>
+        <location filename="../qml/SettingsMenu.qml" line="467"/>
         <source>Highlight box position</source>
         <translation>Markeringsruta position</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="469"/>
+        <location filename="../qml/SettingsMenu.qml" line="468"/>
         <source>top</source>
         <translation>överkant</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="470"/>
+        <location filename="../qml/SettingsMenu.qml" line="469"/>
         <source>bottom</source>
         <translation>underkant</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="500"/>
+        <location filename="../qml/SettingsMenu.qml" line="499"/>
         <source>Keyboard feedback</source>
         <translation>Tangentbordsåterkoppling</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="506"/>
+        <location filename="../qml/SettingsMenu.qml" line="505"/>
         <source>Charset</source>
         <translation>Teckentabell</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="515"/>
+        <location filename="../qml/SettingsMenu.qml" line="514"/>
         <source>Custom</source>
         <translation>Anpassat</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="535"/>
+        <location filename="../qml/SettingsMenu.qml" line="534"/>
         <source>Apply with Enter key</source>
         <translation>Tillämpa med returtangenten</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="536"/>
+        <location filename="../qml/SettingsMenu.qml" line="535"/>
         <source>Custom charset</source>
         <translation>Anpassad teckentabell</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="552"/>
+        <location filename="../qml/SettingsMenu.qml" line="551"/>
         <source>Transparent background</source>
         <translation>Transparent bakgrund</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="564"/>
+        <location filename="../qml/SettingsMenu.qml" line="563"/>
         <source>Color scheme</source>
         <translation>Färgschema</translation>
     </message>
