@@ -1,9 +1,10 @@
 #include "actionitem.h"
 
-ActionItem::ActionItem(QString newTitle, QString newCommand, QObject *parent) : QObject(parent)
+ActionItem::ActionItem(QString newTitle, QString newCommand, QString newDisableOn, QObject *parent) : QObject(parent)
 {
     title = newTitle;
     command = newCommand;
+    disableOn = newDisableOn;
 }
 
 QString ActionItem::getTitle() {
@@ -22,4 +23,13 @@ QString ActionItem::getCommand() {
 void ActionItem::setCommand(QString newCommand) {
     command = newCommand;
     emit commandChanged(newCommand);
+}
+
+QString ActionItem::getDisableOn() {
+    return disableOn;
+}
+
+void ActionItem::setDisableOn(QString newDisableOn) {
+    disableOn = newDisableOn;
+    emit titleChanged(disableOn);
 }

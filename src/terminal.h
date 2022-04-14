@@ -91,6 +91,9 @@ public:
     Q_INVOKABLE const QStringList grabURLsFromBuffer();
 
     Q_INVOKABLE QList<QObject *> getActions();
+    Q_INVOKABLE void addAction(QString newTitle, QString newCommand, QString newDisableOn);
+    Q_INVOKABLE void updateAction(int index, QString newTitle, QString newCommand, QString newDisableOn);
+    Q_INVOKABLE void deleteAction(int index);
 
     void scrollBackBufferFwd(int lines);
     void scrollBackBufferBack(int lines);
@@ -163,6 +166,13 @@ private:
     QString oscSeq;
     int escape;
     QRect iSelection;
+
+    // ASCII 30 (0x1E) Record Separator - separates actions
+    // ASCII 31 (0x1F) Unit Separator - separates title and command
+    QChar action_sep = 30;
+    QChar field_sep = 31;
+
+    void saveActions(QList<QObject*> actions);
 };
 
 #endif // TERMINAL_H

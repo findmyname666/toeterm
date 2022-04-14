@@ -1379,23 +1379,55 @@ const QStringList Terminal::grabURLsFromBuffer()
 
 QList<QObject*> Terminal::getActions()
 {
-    // ASCII 30 (0x1E) Record Separator - separates actions
-    // ASCII 31 (0x1F) Unit Separator - separates title and command
-    QChar action_sep = 30;
-    QChar field_sep = 31;
-
     QString actionsString = iUtil->settingsValue("gen/actions").toString();
     QStringList actions = actionsString.split(action_sep);
 
     QList<QObject*> actionItems;
 
-    foreach(auto actionData, actions) {
+    foreach(auto const &actionData, actions) {
         QStringList action = actionData.split(field_sep);
-        Q_ASSERT(action.size() == 2);
-        actionItems << new ActionItem(action[0], action[1]);
+        Q_ASSERT(action.size() == 3);
+        actionItems << new ActionItem(action[0], action[1], action[2]);
     }
 
     return actionItems;
+}
+
+void Terminal::addAction(QString newTitle, QString newCommand, QString newDisableOn)
+{
+    auto actions = getActions();
+    actions.append(new ActionItem(newTitle, newCommand, newDisableOn));
+    saveActions(actions);
+}
+
+void Terminal::updateAction(int index, QString newTitle, QString newCommand, QString newDisableOn)
+{
+    auto actions = getActions();
+    Q_ASSERT(actions.size() > index);
+    static_cast<ActionItem*>(actions.at(index))->setTitle(newTitle);
+    static_cast<ActionItem*>(actions.at(index))->setCommand(newCommand);
+    static_cast<ActionItem*>(actions.at(index))->setDisableOn(newDisableOn);
+    saveActions(actions);
+}
+
+void Terminal::deleteAction(int index)
+{
+    auto actions = getActions();
+    Q_ASSERT(actions.size() > index);
+    actions.removeAt(index);
+    saveActions(actions);
+}
+
+void Terminal::saveActions(QList<QObject*> actions)
+{
+    QStringList actionStrings;
+    foreach(auto const &item, actions) {
+        actionStrings << QString("%1\x1f%2\x1f%3")
+                         .arg(static_cast<ActionItem*>(item)->getTitle(),
+                              static_cast<ActionItem*>(item)->getCommand(),
+                              static_cast<ActionItem*>(item)->getDisableOn());
+    }
+    iUtil->setSettingsValue("gen/actions", actionStrings.join(action_sep));
 }
 
 void Terminal::scrollBackBufferFwd(int lines)

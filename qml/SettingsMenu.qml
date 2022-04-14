@@ -114,12 +114,23 @@ Page {
                 id: section1
                 buttonHeight: Theme.iconSizeLarge
                 title: qsTr("Actions")
+                Item {
+                    id: actionWorker
+                    property var model: term.getActions()
+                    function updateActions() {
+                        model = term.getActions()
+                    }
+                }
+
                 Component {
                     id: actionDelegate
                     ListItem {
+                        contentHeight: columnItem.height + 2*Theme.paddingSmall
                         id: actionItem
                         Column {
+                            id: columnItem
                             x: Theme.paddingLarge
+                            y: Theme.paddingSmall
                             width: parent.width - 2 * x
                             Label {
                                 text: modelData.title
@@ -139,12 +150,46 @@ Page {
                             term.putString(modelData.command, true);
                             pageStack.pop();
                         }
+
+                        menu: ContextMenu {
+                            MenuItem {
+                                text: qsTr("Edit")
+                                onClicked: pageStack.push(Qt.resolvedUrl("ActionPage.qml"), {
+                                                              title: modelData.title,
+                                                              command: modelData.command,
+                                                              disableOn: modelData.disableOn,
+                                                              index: index,
+                                                              actionWorker: actionWorker
+                                                          })
+                            }
+                            MenuItem {
+                                text: qsTr("Delete")
+                                onClicked: {
+                                    actionItem.remorseDelete(function() {
+                                        term.deleteAction(index)
+                                        actionItem.hidden = true
+                                    })
+                                }
+                            }
+                        }
                     }
                 }
                 content.sourceComponent: Column {
                     Repeater {
-                        model: term.getActions()
+                        id: actionRepeater
+                        model: actionWorker.model
                         delegate: actionDelegate
+                    }
+                    Button {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: qsTr("New...")
+                        onClicked: pageStack.push(Qt.resolvedUrl("ActionPage.qml"), {
+                                                      title: "",
+                                                      command: "",
+                                                      disableOn: "",
+                                                      index: -1,
+                                                      actionWorker: actionWorker
+                                                  })
                     }
                 }
             }
@@ -442,7 +487,7 @@ Page {
                         placeholderText: qsTr("Custom charset")
                         EnterKey.onClicked: {
                             if (!text)
-                                  text = "UTF-8"
+                                text = "UTF-8"
                             applyCharset(text);
                             charsetFieldCombo.value = text;
                             visible = false;

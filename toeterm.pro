@@ -61,6 +61,7 @@ TRANSLATIONS += \
     translations/toeterm-zh_CN.ts
 
 DISTFILES += \
+    qml/ActionPage.qml \
     translations/toeterm-es.ts \
     translations/toeterm-fi_FI.ts \
     translations/toeterm-nl.ts \
