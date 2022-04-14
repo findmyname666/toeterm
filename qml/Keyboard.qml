@@ -30,9 +30,9 @@ Rectangle {
     height: childrenRect.height
 
     property int keyModifiers: 0
-    property variant resetSticky: 0
-    property variant currentStickyPressed: null
-    property variant currentKeyPressed: 0
+    property Key resetSticky: null
+    property Key currentStickyPressed: null
+    property Key currentKeyPressed: null
 
     property string keyFgColor: Theme.primaryColor
     property string keyHilightBgColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
@@ -95,7 +95,7 @@ Rectangle {
     }
 
     onCurrentKeyPressedChanged: {
-        if(     currentKeyPressed && currentKeyPressed != 0 &&
+        if(     currentKeyPressed && currentKeyPressed !== null &&
                 currentKeyPressed.currentLabel.length === 1 &&
                 currentKeyPressed.currentLabel !== " " &&
                 active) {
@@ -134,7 +134,7 @@ Rectangle {
 
     function reloadLayout()
     {
-        resetSticky = 0;
+        resetSticky = null;
         keyModifiers = 0;
         var ret = keyLoader.loadLayout(util.settingsValue("ui/keyboardLayout"));
         if (!ret) {
