@@ -282,8 +282,15 @@ int main(int argc, char *argv[])
 
 void defaultSettings(QSettings* settings)
 {
+    // ASCII 30 (0x1E) Record Separator between actions
+    // ASCII 31 (0x1F) Unit Separator between title and command in action
+
+    QString defaultActions = "Resume screen\x1Fscreen -Dr\x1E"
+                             "Ctrl-A-D\x1F\\x01\\x04";
+
     static const QMap<QString,QVariant> defaults {
 
+        { "gen/actions", defaultActions },
         { "gen/backgroundBellNotify", true },
         { "gen/execCmd", "" },
         { "gen/grabUrlsFromBackbuffer", false },
