@@ -78,7 +78,9 @@ Page {
             anchors.right: parent.right
             anchors.top: parent.top
             PageHeader {
-                title: appWindow.windowTitle
+                title: "ToeTerm"
+                description: qsTr("Window title: ", "The terminal window title, set by application or terminal command")
+                             + (appWindow.windowTitle.length > 0 ? appWindow.windowTitle : qsTr("(empty)", "The terminal window title is unset"))
             }
             Row {
                 id: cpMenu
