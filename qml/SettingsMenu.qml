@@ -138,23 +138,44 @@ Page {
                             x: Theme.paddingLarge
                             y: Theme.paddingSmall
                             width: parent.width - 2 * x
+                            SequentialAnimation {
+                                id: shakeAnimation
+                                running: false
+                                NumberAnimation {
+                                    target: columnItem
+                                    property: "x"
+                                    to: Theme.paddingLarge
+                                    easing.type: Easing.OutElastic
+                                    duration: 1000
+                                }
+                            }
+
                             Label {
                                 text: modelData.title
                                 color: actionItem.highlighted ? Theme.highlightColor : Theme.primaryColor
+                                width: parent.width
+                                elide: Text.ElideRight
                             }
                             Label {
                                 text: modelData.command
-                                color: actionItem.highlighted ? Theme.highlightColor : Theme.primaryColor
+                                color: actionItem.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
+                                width: parent.width
+                                elide: Text.ElideRight
                                 font.pixelSize: Theme.fontSizeTiny
                                 font.family: util.settingsValue("ui/fontFamily")
                                 font.weight: Font.Light
                             }
                         }
                         width: parent.width
-                        // enabled: (disableOn.length === 0 || windowTitle.search(disableOn) === -1) && section1.expanded
                         onClicked: {
-                            term.putString(modelData.command, true);
-                            pageStack.pop();
+                            if(modelData.disableOn.length === 0 || windowTitle.search(modelData.disableOn) === -1) {
+                                term.putString(modelData.command, true);
+                                pageStack.pop();
+                            }
+                            else {
+                                columnItem.x = 0
+                                shakeAnimation.start()
+                            }
                         }
 
                         menu: ContextMenu {
