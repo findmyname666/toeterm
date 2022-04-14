@@ -284,8 +284,16 @@ void defaultSettings(QSettings* settings)
     // ASCII 30 (0x1E) Record Separator between actions
     // ASCII 31 (0x1F) Unit Separator between title and command in action
 
-    QString defaultActions = "Resume screen\x1Fscreen -Dr\x1E"
-                             "Ctrl-A-D\x1F\\x01\\x04";
+    static const char* const defaultActions =                                                              // Disable action, if
+            // Action name          // Command line                                                 // window title matches
+            "Show disk usage"       "\x1F" "df -h /home /run/media/defaultuser/* /\\n"              "\x1F"         "\x1E"
+            "Show memory usage"     "\x1F" "cat /proc/meminfo | head -16\\n"                        "\x1F"         "\x1E"
+            "Show CPU hogs"         "\x1F" "ps -e -o pid,%cpu,%mem,cmd --sort=-%cpu | head -n 6\\n" "\x1F"         "\x1E"
+            "Resume screen"         "\x1F" "screen -Dr\\n"                                          "\x1F" "irssi" "\x1E"
+            "Detach screen"         "\x1F" "\\x01d"                                                 "\x1F" "irssi" "\x1E"
+            "Change window title"   "\x1F" "printf '\\!033]2;ToeNails\\a'\\n"                       "\x1F"         "\x1E"
+            "Edit settings.ini"     "\x1F" "nano ~/.config/ToeTerm/settings.ini\\n"                 "\x1F"         "\x1E"
+            "Restart mpris-proxy"   "\x1F" "systemctl --user restart mpris-proxy\\n"                "\x1F";
 
     static const QMap<QString,QVariant> defaults {
 
