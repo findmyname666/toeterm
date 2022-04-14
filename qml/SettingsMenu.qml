@@ -83,8 +83,11 @@ Page {
             Row {
                 id: cpMenu
                 x: Theme.paddingLarge
+                clip: true
                 width: parent.width - Theme.paddingLarge * 2
-                height: copyButton.height + Theme.paddingLarge * 2
+                height: (copyButton.enabled || pasteButton.enabled)
+                        ? (copyButton.height + Theme.paddingLarge * 2)
+                        : 0
                 property bool enableCopy: util.terminalHasSelection()
                 property bool enablePaste: util.canPaste()
                 spacing: Theme.paddingLarge
@@ -100,6 +103,7 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Button {
+                    id: pasteButton
                     text: qsTr("Paste")
                     width: parent.width / 2 - Theme.paddingLarge / 2
                     onClicked: {
