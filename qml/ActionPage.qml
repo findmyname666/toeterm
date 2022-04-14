@@ -53,7 +53,7 @@ Dialog {
             }
             Column {
                 x: Theme.paddingLarge
-                width: parent.width + (2 * x)
+                width: parent.width - (2 * x)
                 Label {
                     width: parent.width
                     text: qsTr("Enter the command in one line of text.") + "\n" + qsTr("Here are some helpers:")
@@ -64,14 +64,10 @@ Dialog {
                     width: parent.width
                     anchors.horizontalCenter: parent.horizontalCenter
                     font.pixelSize: Theme.fontSizeSmall
-                    text: "Enter: \\n\n"+
-                          "Ctrl-A: \\x01\n"+
-                          "Ctrl-B: \\x02\n"+
-                          "Ctrl-C: \\x03\n"+
-                          "...\n"+
-                          "Ctrl-X: \\x18\n"+
-                          "Ctrl-Y: \\x19\n"+
-                          "Ctrl-Z: \\x20"
+                    wrapMode: Text.Wrap
+                    text: "Enter: \\n\n\n"+
+                          "Ctrl-A: \\x01, Ctrl-B: \\x02, Ctrl-C: \\x03 [...] Ctrl-X: \\x18, Ctrl-Y: \\x19, Ctrl-Z: \\x20 (hex)\n\n"+
+                          qsTr("In order to pass the escape character sequence \"\\033\" to terminal, use \"\\!033\" instead.")
                 }
             }
         }

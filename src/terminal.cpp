@@ -171,6 +171,10 @@ void Terminal::putString(QString str, bool unEscape)
         }
     }
 
+    // Note: PtyIface.writeTerm() performs bytearray.replace("\\!033", "\033")
+    // after UTF8-to-ASCII conversion in order to make it possible
+    // to pass the escape sequence string from saved ActionItem to terminal.
+
     if(iPtyIFace)
         iPtyIFace->writeTerm(str);
 }

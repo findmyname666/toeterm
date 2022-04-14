@@ -124,7 +124,8 @@ void PtyIFace::resize(QSize newSize)
 
 void PtyIFace::writeTerm(const QString &chars)
 {
-    writeTerm( iTextCodec->fromUnicode(chars) );
+    // The replace allows passing escape sequences from Actions correctly.
+    writeTerm( iTextCodec->fromUnicode(chars).replace("\\!033","\\033") );
 }
 
 void PtyIFace::writeTerm(const QByteArray &chars)
