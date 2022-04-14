@@ -16,6 +16,7 @@ DEFINES += APP_NAME=\"\\\"$$TARGET\\\"\"
 QT += feedback
 
 HEADERS += \
+    src/actionitem.h \
     src/ptyiface.h \
     src/terminal.h \
     src/textrender.h \
@@ -23,6 +24,7 @@ HEADERS += \
     src/keyloader.h
 
 SOURCES += \
+    src/actionitem.cpp \
     src/main.cpp \
     src/terminal.cpp \
     src/textrender.cpp \

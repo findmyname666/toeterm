@@ -23,6 +23,7 @@
 #include <QtCore>
 #include <sailfishapp.h>
 #include <QColor>
+#include "actionitem.h"
 
 class TextRender;
 class PtyIFace;
