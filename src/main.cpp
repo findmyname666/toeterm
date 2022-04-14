@@ -205,7 +205,6 @@ int main(int argc, char *argv[])
     QString startupErrorMsg;
 
     // Copy the default config files to the config dir, if they don't already exist.
-    copyFileFromResources(":/data/menu.xml", util.configPath()+"/menu.xml");
     copyFileFromResources(":/data/Default.colors", util.configPath()+"/Default.colors");
     copyFileFromResources(":/data/Solarized_Dark.colors", util.configPath()+"/Solarized_Dark.colors");
     copyFileFromResources(":/data/Solarized_Dark_Alternative.colors", util.configPath()+"/Solarized_Dark_Alternative.colors");
