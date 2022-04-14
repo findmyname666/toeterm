@@ -96,7 +96,7 @@ int main(int argc, char *argv[])
         // If not, see if the execCmd is set
         if(execCmd.isEmpty()) {
             execCmd = settings->value("gen/execCmd").toString();
-            if(!execCmd.isEmpty()) {
+            if(!execCmd.isEmpty() && !QFile::exists(execCmd)) {
                 fprintf(stderr, "Warning: '%s' (gen/execCmd) not found\n", execCmd.toUtf8().constData());
             }
         }
