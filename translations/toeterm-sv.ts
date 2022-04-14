@@ -40,6 +40,49 @@
     </message>
 </context>
 <context>
+    <name>ActionPage</name>
+    <message>
+        <location filename="../qml/ActionPage.qml" line="35"/>
+        <source>Add new action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/ActionPage.qml" line="35"/>
+        <source>Edit action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/ActionPage.qml" line="40"/>
+        <source>Name of the action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/ActionPage.qml" line="47"/>
+        <source>Command to run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/ActionPage.qml" line="52"/>
+        <source>Disable action by window title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/ActionPage.qml" line="59"/>
+        <source>Enter the command in one line of text.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/ActionPage.qml" line="59"/>
+        <source>Here are some helpers:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/ActionPage.qml" line="70"/>
+        <source>In order to pass the ASCii &apos;escape&apos; &quot;%1&quot; to terminal as a string, write it as &quot;%2&quot; instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MainPage</name>
     <message>
         <location filename="../qml/MainPage.qml" line="311"/>
@@ -50,193 +93,220 @@
 <context>
     <name>SettingsMenu</name>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="68"/>
+        <location filename="../qml/SettingsMenu.qml" line="67"/>
         <source>About</source>
         <translation>Om</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="72"/>
+        <location filename="../qml/SettingsMenu.qml" line="71"/>
         <source>New window</source>
         <translation>Nytt fönster</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="94"/>
-        <location filename="../qml/SettingsMenu.qml" line="170"/>
+        <location filename="../qml/SettingsMenu.qml" line="82"/>
+        <source>Window title: </source>
+        <comment>The terminal window title, set by application or terminal command</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsMenu.qml" line="83"/>
+        <source>(empty)</source>
+        <comment>The terminal window title is unset</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsMenu.qml" line="98"/>
+        <location filename="../qml/SettingsMenu.qml" line="243"/>
         <source>Copy</source>
         <translation>Kopiera</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="104"/>
+        <location filename="../qml/SettingsMenu.qml" line="109"/>
         <source>Paste</source>
         <translation>Klistra in</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="117"/>
+        <location filename="../qml/SettingsMenu.qml" line="122"/>
         <source>Actions</source>
         <translation>Åtgärder</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="153"/>
+        <location filename="../qml/SettingsMenu.qml" line="183"/>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsMenu.qml" line="193"/>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsMenu.qml" line="212"/>
+        <source>New...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsMenu.qml" line="226"/>
         <source>URL grabber</source>
         <translation>URL-grabber</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="166"/>
+        <location filename="../qml/SettingsMenu.qml" line="239"/>
         <source>Open</source>
         <translation>Öppna</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="190"/>
+        <location filename="../qml/SettingsMenu.qml" line="263"/>
         <source>Keyboard layout</source>
         <translation>Tangentbordslayout</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="223"/>
+        <location filename="../qml/SettingsMenu.qml" line="296"/>
         <source>Settings</source>
         <translation>Inställningar</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="228"/>
+        <location filename="../qml/SettingsMenu.qml" line="301"/>
         <source>Allowed orientations</source>
         <translation>Tillåtna orienteringar</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="229"/>
+        <location filename="../qml/SettingsMenu.qml" line="302"/>
         <source>All</source>
         <translation>Alla</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="230"/>
+        <location filename="../qml/SettingsMenu.qml" line="303"/>
         <source>Portrait</source>
         <translation>Stående</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="231"/>
+        <location filename="../qml/SettingsMenu.qml" line="304"/>
         <source>Landscape</source>
         <translation>Liggande</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="232"/>
+        <location filename="../qml/SettingsMenu.qml" line="305"/>
         <source>Portrait inverted</source>
         <translation>Inverterat stående</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="233"/>
+        <location filename="../qml/SettingsMenu.qml" line="306"/>
         <source>Landscape inverted</source>
         <translation>Inverterat liggande</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="288"/>
+        <location filename="../qml/SettingsMenu.qml" line="361"/>
         <source>Font size</source>
         <translation>Teckenstorlek</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="307"/>
+        <location filename="../qml/SettingsMenu.qml" line="380"/>
         <source>Drag mode</source>
         <translation>Dragläge</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="313"/>
+        <location filename="../qml/SettingsMenu.qml" line="386"/>
         <source>Gestures</source>
         <translation>Gester</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="313"/>
+        <location filename="../qml/SettingsMenu.qml" line="386"/>
         <source>Scroll</source>
         <translation>Skrolla</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="313"/>
+        <location filename="../qml/SettingsMenu.qml" line="386"/>
         <source>Select</source>
         <translation>Markera</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="323"/>
+        <location filename="../qml/SettingsMenu.qml" line="396"/>
         <source>Keyboard behavior</source>
         <translation>Tangentbordsbeteende</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="329"/>
+        <location filename="../qml/SettingsMenu.qml" line="402"/>
         <source>Off</source>
         <translation>Av</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="329"/>
+        <location filename="../qml/SettingsMenu.qml" line="402"/>
         <source>Fade</source>
         <translation>Tona</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="329"/>
+        <location filename="../qml/SettingsMenu.qml" line="402"/>
         <source>Move</source>
         <translation>Flytta</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="339"/>
+        <location filename="../qml/SettingsMenu.qml" line="412"/>
         <source>Keyboard delay</source>
         <translation>Tangentbordsfördröjning</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="343"/>
+        <location filename="../qml/SettingsMenu.qml" line="416"/>
         <source>No delay</source>
         <translation>Ingen fördröjning</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="343"/>
+        <location filename="../qml/SettingsMenu.qml" line="416"/>
         <source>ms</source>
         <translation>ms</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="357"/>
+        <location filename="../qml/SettingsMenu.qml" line="430"/>
         <source>Highlight box extra lines</source>
         <translation>Markeringsruta extra rader</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="373"/>
+        <location filename="../qml/SettingsMenu.qml" line="446"/>
         <source>Highlight box position</source>
         <translation>Markeringsruta position</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="374"/>
+        <location filename="../qml/SettingsMenu.qml" line="447"/>
         <source>top</source>
         <translation>överkant</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="375"/>
+        <location filename="../qml/SettingsMenu.qml" line="448"/>
         <source>bottom</source>
         <translation>underkant</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="405"/>
+        <location filename="../qml/SettingsMenu.qml" line="478"/>
         <source>Keyboard feedback</source>
         <translation>Tangentbordsåterkoppling</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="411"/>
+        <location filename="../qml/SettingsMenu.qml" line="484"/>
         <source>Charset</source>
         <translation>Teckentabell</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="420"/>
+        <location filename="../qml/SettingsMenu.qml" line="493"/>
         <source>Custom</source>
         <translation>Anpassat</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="440"/>
+        <location filename="../qml/SettingsMenu.qml" line="513"/>
         <source>Apply with Enter key</source>
         <translation>Tillämpa med returtangenten</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="441"/>
+        <location filename="../qml/SettingsMenu.qml" line="514"/>
         <source>Custom charset</source>
         <translation>Anpassad teckentabell</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="457"/>
+        <location filename="../qml/SettingsMenu.qml" line="530"/>
         <source>Transparent background</source>
         <translation>Transparent bakgrund</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="469"/>
+        <location filename="../qml/SettingsMenu.qml" line="542"/>
         <source>Color scheme</source>
         <translation>Färgschema</translation>
     </message>

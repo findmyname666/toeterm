@@ -67,7 +67,7 @@ Dialog {
                     wrapMode: Text.Wrap
                     text: "Enter: \\n\n\n"+
                           "Ctrl-A: \\x01, Ctrl-B: \\x02, Ctrl-C: \\x03 [...] Ctrl-X: \\x18, Ctrl-Y: \\x19, Ctrl-Z: \\x20 (hex)\n\n"+
-                          qsTr("In order to pass the escape character sequence \"\\033\" to terminal, use \"\\!033\" instead.")
+                          qsTr("In order to pass the ASCii 'escape' \"%1\" to terminal as a string, write it as \"%2\" instead.").arg("\\033").arg("\\!033")
                 }
             }
         }
