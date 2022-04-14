@@ -90,7 +90,7 @@ public:
     Q_INVOKABLE void copySelectionToClipboard();
     Q_INVOKABLE const QStringList grabURLsFromBuffer();
 
-    Q_INVOKABLE QString getUserMenuXml();
+    Q_INVOKABLE QList<QObject *> getActions();
 
     void scrollBackBufferFwd(int lines);
     void scrollBackBufferBack(int lines);

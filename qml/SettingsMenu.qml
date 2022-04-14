@@ -116,34 +116,36 @@ Page {
                 buttonHeight: Theme.iconSizeLarge
                 title: qsTr("Actions")
                 Component {
-                    id: xmlDelegate
+                    id: actionDelegate
                     ListItem {
-                        Label {
-                            text: title
-                            color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                        id: actionItem
+                        Column {
                             x: Theme.paddingLarge
-                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 2 * x
+                            Label {
+                                text: modelData.title
+                                color: actionItem.highlighted ? Theme.highlightColor : Theme.primaryColor
+                            }
+                            Label {
+                                text: modelData.command
+                                color: actionItem.highlighted ? Theme.highlightColor : Theme.primaryColor
+                                font.pixelSize: Theme.fontSizeTiny
+                                font.family: util.settingsValue("ui/fontFamily")
+                                font.weight: Font.Light
+                            }
                         }
                         width: parent.width
-                        enabled: (disableOn.length === 0 || windowTitle.search(disableOn) === -1) && section1.expanded
+                        // enabled: (disableOn.length === 0 || windowTitle.search(disableOn) === -1) && section1.expanded
                         onClicked: {
-                            term.putString(command, true);
+                            term.putString(modelData.command, true);
                             pageStack.pop();
                         }
                     }
                 }
-                XmlListModel {
-                    id: xmlModel
-                    xml: term.getUserMenuXml()
-                    query: "/userMenu/item"
-                    XmlRole { name: "title"; query: "title/string()" }
-                    XmlRole { name: "command"; query: "command/string()" }
-                    XmlRole { name: "disableOn"; query: "disableOn/string()" }
-                }
                 content.sourceComponent: Column {
                     Repeater {
-                        model: xmlModel
-                        delegate: xmlDelegate
+                        model: term.getActions()
+                        delegate: actionDelegate
                     }
                 }
             }

@@ -1377,19 +1377,25 @@ const QStringList Terminal::grabURLsFromBuffer()
     return ret;
 }
 
-QString Terminal::getUserMenuXml()
+QList<QObject*> Terminal::getActions()
 {
-    if(!iUtil)
-        return QString();
+    // ASCII 30 (0x1E) Record Separator - separates actions
+    // ASCII 31 (0x1F) Unit Separator - separates title and command
+    QChar action_sep = 30;
+    QChar field_sep = 31;
 
-    QString ret;
-    QFile f( iUtil->configPath()+"/menu.xml" );
-    if(f.open(QIODevice::ReadOnly|QIODevice::Text)) {
-        ret = f.readAll();
-        f.close();
+    QString actionsString = iUtil->settingsValue("gen/actions").toString();
+    QStringList actions = actionsString.split(action_sep);
+
+    QList<QObject*> actionItems;
+
+    foreach(auto actionData, actions) {
+        QStringList action = actionData.split(field_sep);
+        Q_ASSERT(action.size() == 2);
+        actionItems << new ActionItem(action[0], action[1]);
     }
 
-    return ret;
+    return actionItems;
 }
 
 void Terminal::scrollBackBufferFwd(int lines)
