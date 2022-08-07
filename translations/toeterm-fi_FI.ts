@@ -167,151 +167,151 @@
     </message>
     <message>
         <location filename="../qml/SettingsMenu.qml" line="301"/>
-        <source>Run command after startup</source>
-        <translation>Aja komento käynnistyessä</translation>
+        <source>Startup shell (ToeTerm only)</source>
+        <translation>Komentotulkki (vain Toeterm)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="322"/>
+        <location filename="../qml/SettingsMenu.qml" line="323"/>
         <source>Allowed orientations</source>
         <translation>Näytön kääntösuunnat</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="323"/>
+        <location filename="../qml/SettingsMenu.qml" line="324"/>
         <source>All</source>
         <translation>Kaikki</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="324"/>
+        <location filename="../qml/SettingsMenu.qml" line="325"/>
         <source>Portrait</source>
         <translation>Pysty</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="325"/>
+        <location filename="../qml/SettingsMenu.qml" line="326"/>
         <source>Landscape</source>
         <translation>Vaaka</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="326"/>
+        <location filename="../qml/SettingsMenu.qml" line="327"/>
         <source>Portrait inverted</source>
         <translation>Pysty, käänteintn</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="327"/>
+        <location filename="../qml/SettingsMenu.qml" line="328"/>
         <source>Landscape inverted</source>
         <translation>Vaaka, käänteinen</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="382"/>
+        <location filename="../qml/SettingsMenu.qml" line="383"/>
         <source>Font size</source>
         <translation>Tekstin koko</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="401"/>
+        <location filename="../qml/SettingsMenu.qml" line="402"/>
         <source>Drag mode</source>
         <translation>Sipaisutoiminto</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="407"/>
+        <location filename="../qml/SettingsMenu.qml" line="408"/>
         <source>Gestures</source>
         <translation>Eleohjaus</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="407"/>
+        <location filename="../qml/SettingsMenu.qml" line="408"/>
         <source>Scroll</source>
         <translation>Vieritä</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="407"/>
+        <location filename="../qml/SettingsMenu.qml" line="408"/>
         <source>Select</source>
         <translation>Valitse</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="417"/>
+        <location filename="../qml/SettingsMenu.qml" line="418"/>
         <source>Keyboard behavior</source>
         <translation>Näkyvyyskäytäntö</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="423"/>
+        <location filename="../qml/SettingsMenu.qml" line="424"/>
         <source>Off</source>
         <translation>Pois</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="423"/>
+        <location filename="../qml/SettingsMenu.qml" line="424"/>
         <source>Fade</source>
         <translation>Häivytä</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="423"/>
+        <location filename="../qml/SettingsMenu.qml" line="424"/>
         <source>Move</source>
         <translation>Siirrä</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="433"/>
+        <location filename="../qml/SettingsMenu.qml" line="434"/>
         <source>Keyboard delay</source>
         <translation>Piilotusviive</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="437"/>
+        <location filename="../qml/SettingsMenu.qml" line="438"/>
         <source>ms</source>
         <translation>ms</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="437"/>
+        <location filename="../qml/SettingsMenu.qml" line="438"/>
         <source>No delay</source>
         <translation>Ei viivettä</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="451"/>
+        <location filename="../qml/SettingsMenu.qml" line="452"/>
         <source>Highlight box extra lines</source>
         <translation>Koodilaatikon lisärivit</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="467"/>
+        <location filename="../qml/SettingsMenu.qml" line="468"/>
         <source>Highlight box position</source>
         <translation>Koodilaatikon sijainti</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="468"/>
+        <location filename="../qml/SettingsMenu.qml" line="469"/>
         <source>top</source>
         <translation>ylhäällä</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="469"/>
+        <location filename="../qml/SettingsMenu.qml" line="470"/>
         <source>bottom</source>
         <translation>alhaalla</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="499"/>
+        <location filename="../qml/SettingsMenu.qml" line="500"/>
         <source>Keyboard feedback</source>
         <translation>Värinäpalaute</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="505"/>
+        <location filename="../qml/SettingsMenu.qml" line="506"/>
         <source>Charset</source>
         <translation>Merkistö</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="514"/>
+        <location filename="../qml/SettingsMenu.qml" line="515"/>
         <source>Custom</source>
         <translation>Mukautettu</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="534"/>
+        <location filename="../qml/SettingsMenu.qml" line="535"/>
         <source>Apply with Enter key</source>
         <translation>Hyväksy Enter-näppäimellä</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="535"/>
+        <location filename="../qml/SettingsMenu.qml" line="536"/>
         <source>Custom charset</source>
         <translation>Mukautettu merkistö</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="551"/>
+        <location filename="../qml/SettingsMenu.qml" line="552"/>
         <source>Transparent background</source>
         <translation>Läpinäkyvä tausta</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsMenu.qml" line="563"/>
+        <location filename="../qml/SettingsMenu.qml" line="564"/>
         <source>Color scheme</source>
         <translation>Väriteema</translation>
     </message>

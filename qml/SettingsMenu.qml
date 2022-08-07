@@ -298,7 +298,8 @@ Page {
                     TextField {
                         id: execCmdField
                         text: util.settingsValue("gen/execCmd")
-                        label: qsTr("Run command after startup")
+                        label: qsTr("Startup shell (ToeTerm only)")
+                        placeholderText: "/bin/bash"
                         onTextChanged: execCmdTimer.start()
                         property string originalText: util.settingsValue("gen/execCmd")
 
