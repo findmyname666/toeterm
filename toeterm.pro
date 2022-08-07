@@ -3,8 +3,8 @@ CONFIG += sailfishapp link_pkgconfig
 PKGCONFIG += sailfishapp nemonotifications-qt5
 LIBS += -lutil
 
-# Checklist: yaml
-VER = 1.9.13
+# Run update-spec-version.sh locally when version changes.
+VER = 1.9.14
 REL = 1
 
 VERSION = $${VER}-$${REL}
