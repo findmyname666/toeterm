@@ -1,3 +1,12 @@
+* Sat Sep 30 2023 Matti Viljanen (direc85) 1.9.15-1
+- Backport keyPress() from FingerTerm, tweaked. Fixes #17
+- Don't assume `--login` for default/fallback shell. Fixes #16
+- Remove leftover `Makefile`
+- Remove .yaml file, only use .spec directly
+- Remove custom version bump script
+- Clean up project root
+- Always make a clean build
+
 * Sun Aug 7 2022 Matti Viljanen (direc85) 1.9.14-1
 - Rename autostart command (execCmd) as Fish-only default shel
 

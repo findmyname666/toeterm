@@ -6,7 +6,7 @@ Name:       toeterm
 %{?qtc_builddir:%define _builddir %qtc_builddir}
 Summary:    A terminal emulator with a custom virtual keyboard
 # Update .pro file too
-Version:    1.9.14
+Version:    1.9.15
 Release:    1
 Group:      System/Base
 License:    GPLv2
