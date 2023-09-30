@@ -6,7 +6,5 @@
 *.pro.user
 *.pro.user.*
 *.qm
-*.spec
-*.spec.*
 RPMS/*
 shadow/*
