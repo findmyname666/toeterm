@@ -51,3 +51,12 @@ desktop-file-install --delete-original --dir %{buildroot}%{_datadir}/application
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
+
+%clean
+rm -f translations/*.qm
+rm -f *.o
+rm -f moc_*
+rm -f documentation.list
+rm -f qrc_resources.*
+rm -f Makefile
+rm -f toeterm
