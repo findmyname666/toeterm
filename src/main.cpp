@@ -149,8 +149,25 @@ int main(int argc, char *argv[])
                     exit(1);
                 }
             }
+            // Maybe use login shell parameter: -l, --login or none.
+            // Mind the space before the parameter.
             if(QFile::exists(execCmd)) {
-                execCmd.append(" --login");
+                static const QString pNone = "";
+                static const QString pShort = " -l";
+                static const QString pLong = " --login";
+                static const QMap<QString, QString> loginArgs {
+                    { "tcsh", pShort },
+                    { "bash", pLong  },
+                    { "dash", pLong  },
+                    { "fish", pLong  },
+                    { "zsh",  pLong  }
+                };
+
+                QString loginParam = loginArgs.value(execCmd.split("/").last(), pNone);
+
+                if(loginParam != pNone) {
+                    execCmd.append(loginParam);
+                }
             }
             else {
                 fprintf(stderr, "Error: default shell not found\n");
