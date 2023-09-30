@@ -8,3 +8,12 @@
 *.qm
 RPMS/*
 shadow/*
+
+.vscode/
+
+moc_*
+*.o
+Makefile
+qrc_*
+documentation.list
+toeterm
