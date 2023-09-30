@@ -1,3 +1,7 @@
+* Sat Sep 30 2023 Matti Viljanen (direc85) 1.9.16-1
+- Built with Sailfish SDK 3.10.4 for 4.5.0.18
+- Set RPM compression to XZ
+
 * Sat Sep 30 2023 Matti Viljanen (direc85) 1.9.15-1
 - Backport keyPress() from FingerTerm, tweaked. Fixes #17
 - Don't assume `--login` for default/fallback shell. Fixes #16

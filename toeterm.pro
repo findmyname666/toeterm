@@ -4,7 +4,7 @@ PKGCONFIG += sailfishapp nemonotifications-qt5
 LIBS += -lutil
 
 # Update .spec file too
-VER = 1.9.15
+VER = 1.9.16
 REL = 1
 
 VERSION = $${VER}-$${REL}

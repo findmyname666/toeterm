@@ -11,7 +11,7 @@
 Name:       toeterm
 Summary:    A terminal emulator with a custom virtual keyboard
 # Update .pro file too
-Version:    1.9.15
+Version:    1.9.16
 Release:    1
 Group:      System/Base
 License:    GPLv2
