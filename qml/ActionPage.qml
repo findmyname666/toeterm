@@ -1,3 +1,4 @@
+// Modified 2026-12-12 for the ToeTerm fork.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 
@@ -11,10 +12,6 @@ Dialog {
     property Item actionWorker
 
     signal updateActions
-
-    Component.onCompleted: {
-        console.log(title, command, index)
-    }
 
     canAccept: titleField.acceptableInput && commandField.acceptableInput
 

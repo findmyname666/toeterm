@@ -1,19 +1,18 @@
+# Modified 2026-12-12 for the ToeTerm fork.
 TARGET = toeterm
 CONFIG += sailfishapp link_pkgconfig
-PKGCONFIG += sailfishapp nemonotifications-qt5
+PKGCONFIG += sailfishapp nemonotifications-qt5 Qt5Feedback
 LIBS += -lutil
 
 # Update .spec file too
-VER = 1.9.16
-REL = 1
+VER = 1.9.18
+REL = 0.rc.1
 
 VERSION = $${VER}-$${REL}
 # This doesn't get executed anymore, for whatever reason.
 # CMD_OUT = $$system(bash update-spec-version.sh $$TARGET $$VER $$REL)
 DEFINES += APP_VERSION=\"\\\"$$VERSION\\\"\"
 DEFINES += APP_NAME=\"\\\"$$TARGET\\\"\"
-
-QT += feedback
 
 HEADERS += \
     src/actionitem.h \
@@ -71,5 +70,4 @@ DISTFILES += \
     translations/toeterm-sv.ts \
     translations/toeterm-zh_CN.ts \
     rpm/toeterm.changes \
-    rpm/toeterm.yaml \
     rpm/toeterm.spec

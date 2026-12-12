@@ -1,0 +1,85 @@
+#include "ptyiface.h"
+#include "terminal.h"
+
+#include <QCoreApplication>
+#include <QElapsedTimer>
+#include <QTimer>
+#include <cerrno>
+#include <sys/socket.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+static void check(bool passed, const char *description)
+{
+    if (!passed)
+        qFatal("Failed: %s", description);
+}
+
+int main(int argc, char **argv)
+{
+    QCoreApplication app(argc, argv);
+    Terminal term;
+    term.setTermSize(QSize(8, 3));
+    term.insertInBuffer("abcdef\r\033[2C\033[2P");
+    check(term.currentLine().at(2).c == 'e', "delete shifts remaining columns");
+    term.insertInBuffer("\033[2@");
+    check(term.currentLine().at(4).c == 'e', "insert shifts columns right");
+    term.insertInBuffer("\033[12X");
+    check(term.cursorPos() == QPoint(3, 1), "erase stays on the current line");
+    term.insertInBuffer("\033[12S");
+    check(term.backBuffer().size() == 3, "scroll count is bounded by the region");
+
+    Terminal lineEditor;
+    lineEditor.setTermSize(QSize(8, 3));
+    lineEditor.insertInBuffer("history\033[S\033[3;1Hbottom\r\033[L");
+    check(lineEditor.currentLine().isEmpty(), "insert a blank line at the bottom margin");
+    check(lineEditor.backBuffer().size() == 1, "line insertion preserves scrollback");
+    lineEditor.insertInBuffer("bottom\r\033[M");
+    check(lineEditor.currentLine().isEmpty(), "delete a line at the bottom margin");
+    check(lineEditor.backBuffer().size() == 1, "line deletion preserves scrollback");
+
+    int sockets[2];
+    check(socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) == 0, "create transport");
+    pid_t pid = fork();
+    check(pid >= 0, "fork");
+    if (pid == 0)
+        _exit(7);
+    // Keep the child waitable until the PTY owner registers its event handlers.
+    siginfo_t status = {};
+    check(waitid(P_PID, pid, &status, WEXITED | WNOWAIT) == 0, "wait for early exit");
+
+    PtyIFace pty(pid, sockets[0], &term, "UTF-8");
+    int capacity = 4096;
+    check(setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &capacity, sizeof(capacity)) == 0,
+          "set send buffer");
+    pty.changeCharset("UTF-16LE");
+    check(pty.preparePaste("ab"), "confirm encoded control bytes");
+    pty.changeCharset("UTF-8");
+    pty.finishPaste(true);
+    char bytes[8192];
+    QByteArray expected = QTextCodec::codecForName("UTF-16LE")->fromUnicode(QStringLiteral("ab"));
+    ssize_t size = recv(sockets[1], bytes, sizeof(bytes), 0);
+    check(size == expected.size() && QByteArray(bytes, size) == expected,
+          "send the confirmed encoding");
+
+    // Flush scheduled writes directly to avoid reaping the test child until app.exec().
+    QByteArray payload(262144, 'a');
+    pty.writeTerm(QString::fromLatin1(payload));
+    QByteArray received;
+    QElapsedTimer timer;
+    timer.start();
+    while (received.size() < payload.size() && timer.elapsed() < 5000) {
+        ssize_t size = recv(sockets[1], bytes, sizeof(bytes), MSG_DONTWAIT);
+        if (size > 0)
+            received.append(bytes, size);
+        else
+            check(errno == EAGAIN || errno == EWOULDBLOCK, "read transport");
+        check(QMetaObject::invokeMethod(&pty, "flushWrites", Qt::DirectConnection), "flush");
+    }
+    check(received == payload, "deliver entire nonblocking paste");
+    check(write(sockets[1], "z", 1) == 1, "write final output");
+    close(sockets[1]);
+    QTimer::singleShot(5000, [] { qFatal("Child exit did not stop the event loop"); });
+    check(app.exec() == 7, "return the child exit status");
+    check(term.currentLine().at(2).c == 'z', "drain final output");
+}

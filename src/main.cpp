@@ -1,4 +1,5 @@
 /*
+    Modified 2026-12-12 for the ToeTerm fork.
     ThumbTerm Copyright Olli Vanhoja
     FingerTerm Copyright 2011-2012 Heikki Holstila <heikki.holstila@gmail.com>
     ToeTerm Copyright 2018 ROZZ, 2019-2022 Matti Viljanen <matti.viljanen@kapsi.fi>
@@ -70,7 +71,8 @@ int main(int argc, char *argv[])
     int pid = forkpty(&socketM,nullptr,nullptr,nullptr);
 
     if( pid == -1 ) {
-        fprintf(stderr, "forkpty failed\n");
+        perror("forkpty");
+        return EXIT_FAILURE;
     }
     else if(pid == 0) {
         setenv("TERM", settings->value("terminal/envVarTERM").toByteArray(), 1);
@@ -192,12 +194,8 @@ int main(int argc, char *argv[])
 
         execvp(ptrs[0], ptrs);
 
-        for(unsigned int i = 0; i < sizeof(ptrs); i++) {
-            delete ptrs[i];
-        }
-        delete ptrs;
-
-        exit(0);
+        perror("execvp");
+        _exit(127);
     }
 
     QGuiApplication *app = SailfishApp::application(argc, argv);
@@ -283,8 +281,10 @@ int main(int argc, char *argv[])
     PtyIFace ptyiface(pid, socketM, &term,
                        settings->value("terminal/charset").toString());
 
-    if( ptyiface.failed() )
+    if (ptyiface.failed()) {
         fprintf(stderr, "pty failure\n");
+        return EXIT_FAILURE;
+    }
 
     context->setContextProperty( "ptyiface", &ptyiface );
 

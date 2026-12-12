@@ -1,4 +1,5 @@
 /*
+    Modified 2026-12-12 for the ToeTerm fork.
     ThumbTerm Copyright Olli Vanhoja
     FingerTerm Copyright 2011-2012 Heikki Holstila <heikki.holstila@gmail.com>
     ToeTerm Copyright 2018 ROZZ, 2019-2022 Matti Viljanen <matti.viljanen@kapsi.fi>
@@ -86,7 +87,9 @@ public:
     Q_INVOKABLE const QStringList printableLinesFromCursor(int lines, bool withEmptyLines);
     Q_INVOKABLE void putString(QString str, bool unEscape=false);
 
-    Q_INVOKABLE void pasteFromClipboard();
+    Q_INVOKABLE QString clipboardText() const;
+    Q_INVOKABLE bool preparePaste(const QString &text);
+    Q_INVOKABLE void finishPaste(bool accepted);
     Q_INVOKABLE void copySelectionToClipboard();
     Q_INVOKABLE const QStringList grabURLsFromBuffer();
 
@@ -121,17 +124,15 @@ private:
     static const int maxScrollBackLines = 300;
 
     void insertAtCursor(QChar c, bool overwriteMode=true, bool advanceCursor=true);
-    void deleteAt(QPoint pos);
-    void clearAt(QPoint pos);
     void eraseLineAtCursor(int from=-1, int to=-1);
     void clearAll(bool wholeBuffer=false);
     void ansiSequence(const QString& seq);
     void oscSequence(const QString& seq);
     void escControlChar(const QString& seq);
-    void trimBackBuffer();
     void scrollBack(int lines, int insertAt=-1);
     void scrollFwd(int lines, int removeAt=-1);
     void resetTerminal();
+    void restoreAttributes(const TermAttribs &saved);
     void resetTabs();
     void adjustSelectionPosition(int lines);
 
@@ -163,7 +164,8 @@ private:
     TermAttribs iTermAttribs_saved_alt;
 
     QString escSeq;
-    QString oscSeq;
+    bool sequenceTooLong = false;
+    bool pendingOscTerminator = false;
     int escape;
     QRect iSelection;
 
