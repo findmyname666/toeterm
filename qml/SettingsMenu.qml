@@ -22,6 +22,7 @@
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "Paste.js" as Paste
 
 Page {
     id: settingsPage
@@ -140,7 +141,7 @@ Page {
                     width: parent.width / 2 - Theme.paddingLarge / 2
                     onClicked: {
                         var text = term.clipboardText()
-                        if (/[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(text)) {
+                        if (Paste.needsConfirmation(text)) {
                             pageStack.push(pasteDialog, { pasteContents: text })
                             return
                         }

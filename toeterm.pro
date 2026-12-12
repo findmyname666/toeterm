@@ -70,5 +70,4 @@ DISTFILES += \
     translations/toeterm-sv.ts \
     translations/toeterm-zh_CN.ts \
     rpm/toeterm.changes \
-    rpm/toeterm.yaml \
     rpm/toeterm.spec
