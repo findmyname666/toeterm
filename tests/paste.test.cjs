@@ -28,3 +28,8 @@ test('control characters and line separators anywhere require confirmation', () 
 test('the preview makes control characters visible', () => {
     assert.equal(paste.preview('a\x7fb\u0085c\u2028d'), '"a\\u007fb\\u0085c\\u2028d"');
 });
+
+test('the preview is bounded and keeps complete Unicode characters', () => {
+    const prefix = 'a'.repeat(2047);
+    assert.equal(paste.preview(prefix + '😀' + 'b'.repeat(4096)), '"' + prefix + '"…');
+});

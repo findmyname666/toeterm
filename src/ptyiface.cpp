@@ -21,6 +21,8 @@
 */
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
+#include <QThread>
 #include <QTimer>
 #include <cerrno>
 
@@ -78,30 +80,54 @@ PtyIFace::PtyIFace(int pid, int masterFd, Terminal *term, QString charset, QObje
     iDecoder.reset(iTextCodec->makeDecoder());
 }
 
+// A zero timeout performs one nonblocking check.
+static bool waitForChild(pid_t pid, int timeoutMs)
+{
+    QElapsedTimer timer;
+    timer.start();
+    do {
+        const pid_t result = waitpid(pid, nullptr, WNOHANG);
+        if (result == pid || (result < 0 && errno != EINTR))
+            return true;
+        if (timeoutMs == 0)
+            break;
+        QThread::msleep(10);
+    } while (timer.elapsed() < timeoutMs);
+    return false;
+}
+
 PtyIFace::~PtyIFace()
 {
-    if(iPid > 0) {
-        // make the process quit
-        kill(iPid, SIGHUP);
-        kill(iPid, SIGTERM);
-        int status=0;
-        while (waitpid(iPid, &status, 0) < 0 && errno == EINTR) {}
-    }
     close(iMasterFd);
+    if (iPid <= 0 || waitForChild(iPid, 0))
+        return;
+
+    // Closing a PTY master sends a hangup. Allow time for normal cleanup.
+    kill(iPid, SIGTERM);
+    if (!waitForChild(iPid, 200)) {
+        kill(iPid, SIGKILL);
+        waitForChild(iPid, 200);
+    }
 }
 
 void PtyIFace::checkChild()
 {
     if (iPid <= 0)
         return;
-    int result = waitpid(iPid, nullptr, WNOHANG);
+    int status = 0;
+    const pid_t result = waitpid(iPid, &status, WNOHANG);
     if (result == iPid || (result < 0 && errno == ECHILD)) {
         iPid = 0;
         iWriteNotifier->setEnabled(false);
         iReadNotifier->setEnabled(false);
         // Drain one final batch. Descendants can still hold and write to the PTY.
         readActivated();
-        qApp->quit();
+        int exitCode = 0;
+        if (result > 0 && WIFEXITED(status))
+            exitCode = WEXITSTATUS(status);
+        else if (result > 0 && WIFSIGNALED(status))
+            exitCode = 128 + WTERMSIG(status);
+        QCoreApplication::exit(exitCode);
     }
 }
 
@@ -138,7 +164,7 @@ void PtyIFace::resize(QSize newSize)
     if(iPid <= 0)
         return;
 
-    winsize winp;
+    winsize winp = {};
     winp.ws_col = static_cast<unsigned short>(newSize.width());
     winp.ws_row = static_cast<unsigned short>(newSize.height());
 

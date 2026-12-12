@@ -59,7 +59,9 @@ Page {
     Component {
         id: pasteDialog
         Dialog {
-            property string pasteContents
+            property string pastePreview
+            acceptDestination: pageStack.previousPage(settingsPage)
+            acceptDestinationAction: PageStackAction.Pop
             onAccepted: term.finishPaste(true)
             onRejected: term.finishPaste(false)
             SilicaFlickable {
@@ -80,7 +82,7 @@ Page {
                         width: parent.width - 2 * x
                         textFormat: Text.PlainText
                         wrapMode: Text.WrapAnywhere
-                        text: Paste.preview(pasteContents)
+                        text: pastePreview
                     }
                 }
             }
@@ -143,7 +145,7 @@ Page {
                     onClicked: {
                         var text = term.clipboardText()
                         if (term.preparePaste(text) || Paste.needsConfirmation(text)) {
-                            pageStack.push(pasteDialog, { pasteContents: text })
+                            pageStack.push(pasteDialog, { pastePreview: Paste.preview(text) })
                             return
                         }
                         term.finishPaste(true)

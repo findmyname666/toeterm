@@ -80,27 +80,23 @@ void Terminal::setPtyIFace(PtyIFace *pty)
 
 void Terminal::setCursorPos(QPoint pos)
 {
-    if( iTermAttribs.cursorPos != pos ) {
-        int tlimit = 1;
-        int blimit = iTermSize.height();
-        if(iTermAttribs.originMode) {
-            tlimit = iMarginTop;
-            blimit = iMarginBottom;
-        }
-
-        if(pos.x() < 1)
-            pos.setX(1);
-        if(pos.x() > iTermSize.width()+1)
-            pos.setX(iTermSize.width()+1);
-        if(pos.y() < tlimit)
-            pos.setY(tlimit);
-        if(pos.y() > blimit)
-            pos.setY(blimit);
-
-        iTermAttribs.cursorPos=pos;
-        if(iEmitCursorChangeSignal)
+    const int top = iTermAttribs.originMode ? iMarginTop : 1;
+    const int bottom = iTermAttribs.originMode ? iMarginBottom : iTermSize.height();
+    pos.setX(qBound(1, pos.x(), iTermSize.width() + 1));
+    pos.setY(qBound(top, pos.y(), qMax(top, bottom)));
+    if (iTermAttribs.cursorPos != pos) {
+        iTermAttribs.cursorPos = pos;
+        if (iEmitCursorChangeSignal)
             emit cursorPosChanged(pos);
     }
+}
+
+void Terminal::restoreAttributes(const TermAttribs &saved)
+{
+    const QPoint previous = cursorPos();
+    iTermAttribs = saved;
+    iTermAttribs.cursorPos = previous;
+    setCursorPos(saved.cursorPos);
 }
 
 QPoint Terminal::cursorPos()
@@ -126,12 +122,14 @@ QList<QList<TermChar> >& Terminal::buffer()
 
 void Terminal::setTermSize(QSize size)
 {
+    size = size.expandedTo(QSize(0, 0));
     if( iTermSize != size ) {
         iMarginTop = 1;
         iMarginBottom = size.height();
         iTermSize=size;
 
         resetTabs();
+        setCursorPos(cursorPos());
 
         emit termSizeChanged(size);
     }
@@ -346,7 +344,7 @@ void Terminal::keyPress(int key, unsigned int modifiers)
 
 void Terminal::insertInBuffer(const QString& chars)
 {
-    if(iTermSize.isNull()) {
+    if (iTermSize.isEmpty()) {
         fprintf(stderr, "null size terminal\n");
         return;
     }
@@ -407,7 +405,7 @@ void Terminal::insertInBuffer(const QString& chars)
             iUtil->bellAlert();
         }
         else if(latin=='\t') {  //tab
-            if(cursorPos().y() <= iTabStops.size()) {
+            if (cursorPos().y() > 0 && cursorPos().y() <= iTabStops.size()) {
                 for(int i=0; i<iTabStops[cursorPos().y()-1].count(); i++) {
                     if(iTabStops[cursorPos().y()-1][i] > cursorPos().x()) {
                         setCursorPos(QPoint( iTabStops[cursorPos().y()-1][i], cursorPos().y() ));
@@ -739,10 +737,7 @@ void Terminal::ansiSequence(const QString& seq)
             params.append(1);
         if(params.at(0)==0)
             params[0]=1;
-        if(params.at(0) > iMarginBottom-cursorPos().y())
-            scrollBack(iMarginBottom-cursorPos().y(), cursorPos().y());
-        else
-            scrollBack(params.at(0), cursorPos().y());
+        scrollBack(params.at(0), cursorPos().y());
         setCursorPos(QPoint(1,cursorPos().y()));
         break;
     case 'M':  // delete lines
@@ -756,10 +751,7 @@ void Terminal::ansiSequence(const QString& seq)
             params.append(1);
         if(params.at(0)==0)
             params[0]=1;
-        if(params.at(0) > iMarginBottom-cursorPos().y())
-            scrollFwd(iMarginBottom-cursorPos().y(), cursorPos().y());
-        else
-            scrollFwd(params.at(0), cursorPos().y());
+        scrollFwd(params.at(0), cursorPos().y());
         setCursorPos(QPoint(1,cursorPos().y()));
         break;
 
@@ -813,8 +805,8 @@ void Terminal::ansiSequence(const QString& seq)
         break;
 
     case 'Z': // back tab
-        if(cursorPos().y() > 0) {
-            for(int i=iTabStops[cursorPos().y()-1].count()-1; i>0; i--) {
+        if (cursorPos().y() > 0 && cursorPos().y() <= iTabStops.size()) {
+            for(int i=iTabStops[cursorPos().y()-1].count()-1; i>=0; i--) {
                 if(iTabStops[cursorPos().y()-1][i] < cursorPos().x()) {
                     setCursorPos(QPoint( iTabStops[cursorPos().y()-1][i], cursorPos().y() ));
                     break;
@@ -849,7 +841,7 @@ void Terminal::ansiSequence(const QString& seq)
         if(params.count()==0)
             params.append(0);
         if(params.at(0)==0 && extra=="") {  //clear tab at current position
-            if(cursorPos().y() <= iTabStops.size()) {
+            if (cursorPos().y() > 0 && cursorPos().y() <= iTabStops.size()) {
                 int idx = iTabStops[cursorPos().y()-1].indexOf(cursorPos().x());
                 if(idx != -1)
                     iTabStops[cursorPos().y()-1].removeAt(idx);
@@ -886,7 +878,7 @@ void Terminal::ansiSequence(const QString& seq)
             unhandled=true;
             break;
         }
-        iTermAttribs = iTermAttribs_saved;
+        restoreAttributes(iTermAttribs_saved);
         break;
 
     case 'm': //graphics mode
@@ -1050,9 +1042,9 @@ void Terminal::ansiSequence(const QString& seq)
         }
         else if(params.count()>=1 && params.contains(1049) && extra=="?") { //return from alt screen buffer & restore cursor
             iUseAltScreenBuffer = false;
-            iTermAttribs = iTermAttribs_saved_alt;
             iMarginBottom = iTermSize.height();
             iMarginTop = 1;
+            restoreAttributes(iTermAttribs_saved_alt);
             resetBackBufferScrollPos();
             resetTabs();
             emit displayBufferChanged();
@@ -1125,16 +1117,17 @@ void Terminal::escControlChar(const QString& seq)
         if( seq.at(0) == '(' || seq.at(0)==')' ) // character set, ignore this for now...
             return;
         if( seq.at(0) == '#' && seq.at(1)=='8' ) { // test mode, fill screen with 'E'
-            clearAll(true);
-            for(int i=0; i<termSize().height(); i++) {
-                QList<TermChar> line;
-                for(int j=0; j<termSize().width(); j++) {
-                    TermChar c = zeroChar;
-                    c.c = 'E';
-                    line.append(c);
-                }
-                buffer().append(line);
-            }
+            clearSelection();
+            resetBackBufferScrollPos();
+            TermChar cell = zeroChar;
+            cell.c = 'E';
+            QList<TermChar> row;
+            for (int column = 0; column < termSize().width(); ++column)
+                row.append(cell);
+            buffer().clear();
+            for (int line = 0; line < termSize().height(); ++line)
+                buffer().append(row);
+            setCursorPos(QPoint(1, 1));
             return;
         }
     }
@@ -1145,7 +1138,7 @@ void Terminal::escControlChar(const QString& seq)
         iTermAttribs_saved = iTermAttribs;
     }
     else if(latin=='8') { //restore cursor
-        iTermAttribs = iTermAttribs_saved;
+        restoreAttributes(iTermAttribs_saved);
     }
     else if(latin=='>' || latin=='=') { //app keypad/normal keypad - ignore these for now...
     }
@@ -1158,10 +1151,16 @@ void Terminal::escControlChar(const QString& seq)
         qSort(iTabStops[cursorPos().y()-1]);
     }
     else if(latin=='D') {  // cursor down/scroll down one line
-        scrollFwd(1, cursorPos().y());
+        if (cursorPos().y() == iMarginBottom)
+            scrollFwd(1);
+        else
+            setCursorPos(cursorPos() + QPoint(0, 1));
     }
     else if(latin=='M') {  // cursor up/scroll up one line
-        scrollBack(1, cursorPos().y());
+        if (cursorPos().y() == iMarginTop)
+            scrollBack(1);
+        else
+            setCursorPos(cursorPos() - QPoint(0, 1));
     }
 
     else if(latin=='E') {  // new line
@@ -1220,24 +1219,21 @@ const QStringList Terminal::printableLinesFromCursor(int lines, bool withEmptyLi
 
 void Terminal::scrollBack(int lines, int insertAt)
 {
-    if(lines <= 0)
+    const bool atCursor = insertAt != -1;
+    if (!atCursor)
+        insertAt = iMarginTop;
+    if (lines <= 0 || insertAt < iMarginTop || insertAt > iMarginBottom)
         return;
 
-    lines = qMin(lines, iMarginBottom - iMarginTop + 1);
+    lines = qMin(lines, iMarginBottom - insertAt + 1);
     adjustSelectionPosition(lines);
-
-    bool useBackbuffer = true;
-    if(insertAt==-1) {
-        insertAt = iMarginTop;
-        useBackbuffer = false;
-    }
-    insertAt--;
+    --insertAt;
 
     while (buffer().size() < iMarginBottom)
         buffer().append(QList<TermChar>());
     while(lines>0) {
         if(!iUseAltScreenBuffer) {
-            if(iBackBuffer.size()>0 && useBackbuffer)
+            if(!iBackBuffer.isEmpty() && atCursor)
                 buffer().insert(insertAt, iBackBuffer.takeLast());
             else
                 buffer().insert(insertAt, QList<TermChar>());
@@ -1257,16 +1253,15 @@ void Terminal::scrollBack(int lines, int insertAt)
 
 void Terminal::scrollFwd(int lines, int removeAt)
 {
-    if(lines <= 0)
+    const bool atCursor = removeAt != -1;
+    if (!atCursor)
+        removeAt = iMarginTop;
+    if (lines <= 0 || removeAt < iMarginTop || removeAt > iMarginBottom)
         return;
 
-    lines = qMin(lines, iMarginBottom - iMarginTop + 1);
+    lines = qMin(lines, iMarginBottom - removeAt + 1);
     adjustSelectionPosition(-lines);
-
-    if(removeAt==-1) {
-        removeAt = iMarginTop;
-    }
-    removeAt--;
+    --removeAt;
 
     while(buffer().size() < iMarginBottom)
         buffer().append(QList<TermChar>());

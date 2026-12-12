@@ -132,6 +132,7 @@ private:
     void scrollBack(int lines, int insertAt=-1);
     void scrollFwd(int lines, int removeAt=-1);
     void resetTerminal();
+    void restoreAttributes(const TermAttribs &saved);
     void resetTabs();
     void adjustSelectionPosition(int lines);
 

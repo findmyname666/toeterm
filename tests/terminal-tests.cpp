@@ -34,7 +34,7 @@ int main(int argc, char **argv)
     pid_t pid = fork();
     check(pid >= 0, "fork");
     if (pid == 0)
-        _exit(0);
+        _exit(7);
     // Keep the child waitable until the PTY owner registers its event handlers.
     siginfo_t status = {};
     check(waitid(P_PID, pid, &status, WEXITED | WNOWAIT) == 0, "wait for early exit");
@@ -71,6 +71,6 @@ int main(int argc, char **argv)
     check(write(sockets[1], "z", 1) == 1, "write final output");
     close(sockets[1]);
     QTimer::singleShot(5000, [] { qFatal("Child exit did not stop the event loop"); });
-    app.exec();
+    check(app.exec() == 7, "return the child exit status");
     check(term.currentLine().at(2).c == 'z', "drain final output");
 }
