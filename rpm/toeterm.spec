@@ -11,13 +11,12 @@
 Name:       toeterm
 Summary:    A terminal emulator with a custom virtual keyboard
 # Update .pro file too
-Version:    1.9.16
-Release:    1
+Version:    1.9.18
+Release:    0.rc.1
 Group:      System/Base
 License:    GPLv2
 URL:        http://github.com/direc85/toeterm
 Source0:    %{name}-%{version}.tar.bz2
-Source100:  toeterm.yaml
 Requires:   qt5-qtdeclarative-import-window2
 Requires:   sailfishsilica-qt5 >= 0.10.9
 BuildRequires:  pkgconfig(sailfishapp) >= 1.0.2
@@ -50,7 +49,17 @@ rm -rf %{buildroot}
 
 desktop-file-install --delete-original --dir %{buildroot}%{_datadir}/applications %{buildroot}%{_datadir}/applications/*.desktop
 
+%check
+test "$(QT_QPA_PLATFORM=offscreen ./toeterm --version)" = "ToeTerm %{version}-%{release}"
+
+mkdir -p test-build
+cd test-build
+%qmake5 ../tests/terminal.pro
+%qtc_make %{?_smp_mflags}
+./terminal-tests
+
 %files
+%license LICENSE
 %defattr(-,root,root,-)
 %{_bindir}/%{name}
 %{_datadir}/%{name}

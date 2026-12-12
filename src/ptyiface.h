@@ -1,4 +1,5 @@
 /*
+    Modified 2026-12-12 for the ToeTerm fork.
     ThumbTerm Copyright Olli Vanhoja
     FingerTerm Copyright 2011-2012 Heikki Holstila <heikki.holstila@gmail.com>
     ToeTerm Copyright 2018 ROZZ, 2019-2022 Matti Viljanen <matti.viljanen@kapsi.fi>
@@ -25,6 +26,7 @@
 #include <QByteArray>
 #include <QSize>
 #include <QTextCodec>
+#include <QScopedPointer>
 
 class Terminal;
 
@@ -36,6 +38,8 @@ public:
     virtual ~PtyIFace();
 
     void writeTerm(const QString &chars);
+    bool preparePaste(const QString &text);
+    void finishPaste(bool accepted);
     bool failed() { return iFailed; }
 
     Q_INVOKABLE void changeCharset(QString charset_name);
@@ -45,12 +49,17 @@ public slots:
 
 private slots:
     void readActivated();
+    void flushWrites();
+    void checkChild();
 
 private:
     Q_DISABLE_COPY(PtyIFace)
 
-    void writeTerm(const QByteArray &chars);
-    void readTerm(QByteArray &chars);
+    void writeBytes(const QByteArray &bytes);
+    QByteArray iPendingWrites;
+    QByteArray iPasteBytes;
+    int iWriteOffset = 0;
+    QSocketNotifier *iWriteNotifier = nullptr;
 
     Terminal *iTerm;
     int iPid;
@@ -60,6 +69,7 @@ private:
     QSocketNotifier *iReadNotifier;
 
     QTextCodec *iTextCodec;
+    QScopedPointer<QTextDecoder> iDecoder;
 };
 
 #endif // PTYIFACE_H

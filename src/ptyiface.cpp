@@ -1,4 +1,5 @@
 /*
+    Modified 2026-12-12 for the ToeTerm fork.
     ThumbTerm Copyright Olli Vanhoja
     FingerTerm Copyright 2011-2012 Heikki Holstila <heikki.holstila@gmail.com>
     ToeTerm Copyright 2018 ROZZ, 2019-2022 Matti Viljanen <matti.viljanen@kapsi.fi>
@@ -20,6 +21,8 @@
 */
 
 #include <QCoreApplication>
+#include <QTimer>
+#include <cerrno>
 
 extern "C" {
 #include <pty.h>
@@ -36,22 +39,6 @@ extern "C" {
 #include "terminal.h"
 #include "ptyiface.h"
 
-static bool childProcessQuit = false;
-static int childProcessPid = 0;
-
-void sighandler(int sig)
-{
-    if(sig==SIGCHLD) {
-        int pid = wait(nullptr);
-
-        if(pid > 0 && childProcessPid > 0 &&  pid==childProcessPid) {
-            childProcessQuit = true;
-            childProcessPid = 0;
-            qApp->quit();
-        }
-    }
-}
-
 PtyIFace::PtyIFace(int pid, int masterFd, Terminal *term, QString charset, QObject *parent) :
     QObject(parent),
     iTerm(term),
@@ -61,11 +48,9 @@ PtyIFace::PtyIFace(int pid, int masterFd, Terminal *term, QString charset, QObje
     iReadNotifier(nullptr),
     iTextCodec(nullptr)
 {
-    childProcessPid = iPid;
-
-    if(!iTerm || childProcessQuit) {
+    if (!iTerm || pid <= 0 || fcntl(masterFd, F_SETFL, O_NONBLOCK) < 0) {
         iFailed = true;
-        fprintf(stderr, "PtyIFace: null Terminal pointer\n");
+        return;
     }
 
     iTerm->setPtyIFace(this);
@@ -76,43 +61,81 @@ PtyIFace::PtyIFace(int pid, int masterFd, Terminal *term, QString charset, QObje
     iReadNotifier = new QSocketNotifier(iMasterFd, QSocketNotifier::Read, this);
     connect(iReadNotifier,SIGNAL(activated(int)),this,SLOT(readActivated()));
 
-    signal(SIGCHLD,&sighandler);
-    fcntl(iMasterFd, F_SETFL, O_NONBLOCK); // reads from the descriptor should be non-blocking
+    iWriteNotifier = new QSocketNotifier(masterFd, QSocketNotifier::Write, this);
+    iWriteNotifier->setEnabled(false);
+    connect(iWriteNotifier, SIGNAL(activated(int)), this, SLOT(flushWrites()));
+
+    // Also detect a short-lived shell, or one whose descendants kept the PTY open.
+    QTimer *childTimer = new QTimer(this);
+    connect(childTimer, &QTimer::timeout, this, &PtyIFace::checkChild);
+    childTimer->start(1000);
+    QTimer::singleShot(0, this, SLOT(checkChild()));
 
     if (!charset.isEmpty())
         iTextCodec = QTextCodec::codecForName(charset.toLatin1());
     if (!iTextCodec)
         iTextCodec = QTextCodec::codecForName("UTF-8");
-    if (!iTextCodec)
-        fprintf(stderr, "No valid text codec\n");
+    iDecoder.reset(iTextCodec->makeDecoder());
 }
 
 PtyIFace::~PtyIFace()
 {
-    if(!childProcessQuit) {
+    if(iPid > 0) {
         // make the process quit
         kill(iPid, SIGHUP);
         kill(iPid, SIGTERM);
         int status=0;
-        waitpid(-1,&status,0);
+        while (waitpid(iPid, &status, 0) < 0 && errno == EINTR) {}
+    }
+    close(iMasterFd);
+}
+
+void PtyIFace::checkChild()
+{
+    if (iPid <= 0)
+        return;
+    int result = waitpid(iPid, nullptr, WNOHANG);
+    if (result == iPid || (result < 0 && errno == ECHILD)) {
+        iPid = 0;
+        iWriteNotifier->setEnabled(false);
+        iReadNotifier->setEnabled(false);
+        // Drain one final batch. Descendants can still hold and write to the PTY.
+        readActivated();
+        qApp->quit();
     }
 }
 
 void PtyIFace::readActivated()
 {
-    QByteArray data;
-    readTerm(data);
-    if(iTerm)
-        iTerm->insertInBuffer( iTextCodec->toUnicode(data) );
+    char buffer[8192];
+    int total = 0;
+    while (total < 65536) {
+        ssize_t size = read(iMasterFd, buffer, sizeof(buffer));
+        if (size > 0) {
+            iTerm->insertInBuffer(iDecoder->toUnicode(buffer, size));
+            total += size;
+            continue;
+        }
+        if (size < 0 && errno == EINTR)
+            continue;
+        if (size == 0 || (errno != EAGAIN && errno != EWOULDBLOCK)) {
+            iReadNotifier->setEnabled(false);
+            iWriteNotifier->setEnabled(false);
+        }
+        return;
+    }
 }
 
 void PtyIFace::changeCharset(QString charset_name) {
-    iTextCodec = QTextCodec::codecForName(charset_name.toLatin1());
+    if (QTextCodec *codec = QTextCodec::codecForName(charset_name.toLatin1())) {
+        iTextCodec = codec;
+        iDecoder.reset(codec->makeDecoder());
+    }
 }
 
 void PtyIFace::resize(QSize newSize)
 {
-    if(childProcessQuit)
+    if(iPid <= 0)
         return;
 
     winsize winp;
@@ -124,30 +147,59 @@ void PtyIFace::resize(QSize newSize)
 
 void PtyIFace::writeTerm(const QString &chars)
 {
-    // The replace allows passing escape sequences from Actions correctly.
-    writeTerm( iTextCodec->fromUnicode(chars).replace("\\!033","\\033") );
+    writeBytes(iTextCodec->fromUnicode(chars));
 }
 
-void PtyIFace::writeTerm(const QByteArray &chars)
+bool PtyIFace::preparePaste(const QString &text)
 {
-    if(childProcessQuit)
-        return;
-
-    int ret = write(iMasterFd, chars, static_cast<unsigned int>(chars.size()));
-    if(ret != chars.size())
-        fprintf(stderr, "write error!\n");
-}
-
-void PtyIFace::readTerm(QByteArray &chars)
-{
-    if(childProcessQuit)
-        return;
-
-    int ret = 0;
-    char ch[64];
-    while(ret != -1) {
-        ret = read(iMasterFd, &ch, 64);
-        if(ret > 0)
-            chars.append(static_cast<const char*>(ch), ret);
+    iPasteBytes = iTextCodec->fromUnicode(text);
+    for (unsigned char byte : iPasteBytes) {
+        if (byte < 0x20 || byte == 0x7f ||
+            (iTextCodec->mibEnum() != 106 && byte >= 0x80 && byte <= 0x9f))
+            return true;
     }
+    return false;
+}
+
+void PtyIFace::finishPaste(bool accepted)
+{
+    if (accepted)
+        writeBytes(iPasteBytes);
+    iPasteBytes.clear();
+}
+
+void PtyIFace::writeBytes(const QByteArray &bytes)
+{
+    if (iPid <= 0 || !iReadNotifier->isEnabled())
+        return;
+    iPendingWrites.append(bytes);
+    flushWrites();
+}
+
+void PtyIFace::flushWrites()
+{
+    while (iWriteOffset < iPendingWrites.size()) {
+        ssize_t n = write(iMasterFd, iPendingWrites.constData() + iWriteOffset,
+                          iPendingWrites.size() - iWriteOffset);
+        if (n > 0) {
+            iWriteOffset += n;
+            continue;
+        }
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+            // Reclaim sent data without repeatedly copying a large unsent tail.
+            if (iWriteOffset >= 8192 && iWriteOffset >= iPendingWrites.size() - iWriteOffset) {
+                iPendingWrites = iPendingWrites.mid(iWriteOffset);
+                iWriteOffset = 0;
+            }
+            iWriteNotifier->setEnabled(true);
+            return;
+        }
+        perror("PTY write");
+        break;
+    }
+    iWriteOffset = 0;
+    iPendingWrites.clear();
+    iWriteNotifier->setEnabled(false);
 }

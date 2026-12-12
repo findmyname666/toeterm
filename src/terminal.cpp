@@ -1,4 +1,5 @@
 /*
+    Modified 2026-12-12 for the ToeTerm fork.
     ThumbTerm Copyright Olli Vanhoja
     FingerTerm Copyright 2011-2012 Heikki Holstila <heikki.holstila@gmail.com>
     ToeTerm Copyright 2018 ROZZ, 2019-2022 Matti Viljanen <matti.viljanen@kapsi.fi>
@@ -30,7 +31,8 @@
 Terminal::Terminal(QObject *parent) :
     QObject(parent), iRenderer(nullptr), iPtyIFace(nullptr), iUtil(nullptr),
     iTermSize(0,0), iEmitCursorChangeSignal(true),
-    iShowCursor(true), iUseAltScreenBuffer(false), iAppCursorKeys(false)
+    iShowCursor(true), iUseAltScreenBuffer(false), iAppCursorKeys(false),
+    iBackBufferScrollPos(0)
 {
     zeroChar.c = ' ';
     zeroChar.bgColor = defaultBgColor;
@@ -171,9 +173,8 @@ void Terminal::putString(QString str, bool unEscape)
         }
     }
 
-    // Note: PtyIface.writeTerm() performs bytearray.replace("\\!033", "\033")
-    // after UTF8-to-ASCII conversion in order to make it possible
-    // to pass the escape sequence string from saved ActionItem to terminal.
+    if (unEscape)
+        str.replace("\\!033", "\\033");
 
     if(iPtyIFace)
         iPtyIFace->writeTerm(str);
@@ -358,6 +359,30 @@ void Terminal::insertInBuffer(const QString& chars)
     for(int i=0; i<chars.size(); i++) {
         ch = chars.at(i);
         latin = ch.toLatin1();
+        if (escape == ']' && (latin == '\a' || (pendingOscTerminator && latin == '\\'))) {
+            if (!sequenceTooLong)
+                oscSequence(escSeq);
+            escape = -1;
+            pendingOscTerminator = false;
+            escSeq.clear();
+            continue;
+        }
+        if (latin == ch_ESC) {
+            pendingOscTerminator = escape == ']';
+            if (!pendingOscTerminator) {
+                escape = 0;
+                escSeq.clear();
+                sequenceTooLong = false;
+            }
+            continue;
+        }
+        if (pendingOscTerminator) {
+            // ESC followed by anything except backslash starts a new sequence.
+            pendingOscTerminator = false;
+            escape = 0;
+            escSeq.clear();
+            sequenceTooLong = false;
+        }
         if(latin=='\n' || latin==11 || latin==12) {  // line feed, vertical tab or form feed
             if(cursorPos().y()==iMarginBottom) {
                 scrollFwd(1);
@@ -379,13 +404,7 @@ void Terminal::insertInBuffer(const QString& chars)
             setCursorPos(QPoint(cursorPos().x()-1,cursorPos().y()));
         }
         else if(latin=='\a') {  // BEL
-            if(escape==']') {  // BEL also ends OSC sequence
-                escape=-1;
-                oscSequence(oscSeq);
-                oscSeq.clear();
-            } else {
-                iUtil->bellAlert();
-            }
+            iUtil->bellAlert();
         }
         else if(latin=='\t') {  //tab
             if(cursorPos().y() <= iTabStops.size()) {
@@ -401,57 +420,37 @@ void Terminal::insertInBuffer(const QString& chars)
         }
         else {
             if( escape>=0 ) {
-                if( escape==0 && (latin=='[') ) {
-                    escape='['; //ansi sequence
-                    escSeq += ch;
-                }
-                else if( escape==0 && (latin==']') ) {
-                    escape=']'; //osc sequence
-                    oscSeq += ch;
-                }
-                else if( escape==0 && multiCharEscapes.contains(latin)) {
+                if (escape == 0) {
+                    if (latin != '[' && latin != ']' && !multiCharEscapes.contains(latin)) {
+                        escControlChar(QByteArray(1, latin));
+                        escape = -1;
+                        continue;
+                    }
                     escape = latin;
                     escSeq += ch;
-                }
-                else if( escape==0 && latin=='\\' ) {  // ESC\ also ends OSC sequence
-                    escape=-1;
-                    oscSequence(oscSeq);
-                    oscSeq.clear();
-                }
-                else if (latin==ch_ESC) {
-                    escape = 0;
-                }
-                else if( escape=='[' || multiCharEscapes.contains(static_cast<char>(escape)) ) {
-                    escSeq += ch;
-                }
-                else if( escape==']' ) {
-                    oscSeq += ch;
-                }
-                else if( multiCharEscapes.contains(static_cast<char>(escape)) ) {
-                    escSeq += ch;
-                }
-                else {
-                    escControlChar(QByteArray(1,latin));
-                    escape=-1;
+                    continue;
                 }
 
-                if( escape=='[' && latin >= 64 && latin <= 126 && latin != '[' ) {
-                    ansiSequence(escSeq);
-                    escape=-1;
-                    escSeq.clear();
-                }
-                if( multiCharEscapes.contains(static_cast<char>(escape)) && escSeq.length()>=2 ) {
+                // Keep consuming oversized sequences until their terminator.
+                if (escSeq.size() < 4096)
+                    escSeq += ch;
+                else
+                    sequenceTooLong = true;
+
+                if (escape == '[' && latin >= 64 && latin <= 126 && latin != '[') {
+                    if (!sequenceTooLong)
+                        ansiSequence(escSeq);
+                } else if (multiCharEscapes.contains(static_cast<char>(escape))) {
                     escControlChar(escSeq);
-                    escape=-1;
-                    escSeq.clear();
+                } else {
+                    continue;
                 }
+                escape = -1;
+                escSeq.clear();
             } else {
                 if (ch.isPrint())
                     insertAtCursor(ch, !iReplaceMode);
-                else if (latin==ch_ESC)
-                    escape=0;
-                else if (latin != 0)
-                    fprintf(stderr, "unprintable char %c\n", latin);
+
             }
         }
     }
@@ -480,8 +479,11 @@ void Terminal::insertAtCursor(QChar c, bool overwriteMode, bool advanceCursor)
     while(curLine.size() < cursorPos().x() )
         curLine.append(zeroChar);
 
-    if(!overwriteMode)
-        curLine.insert(cursorPos().x()-1,zeroChar);
+    if (!overwriteMode) {
+        curLine.insert(cursorPos().x()-1, zeroChar);
+        if (curLine.size() > iTermSize.width())
+            curLine.removeLast();
+    }
 
     curLine[cursorPos().x()-1].c = c;
     curLine[cursorPos().x()-1].fgColor = iTermAttribs.currentFgColor;
@@ -491,43 +493,6 @@ void Terminal::insertAtCursor(QChar c, bool overwriteMode, bool advanceCursor)
     if (advanceCursor) {
         setCursorPos(QPoint(cursorPos().x()+1,cursorPos().y()));
     }
-}
-
-void Terminal::deleteAt(QPoint pos)
-{
-    clearAt(pos);
-    QList<TermChar> &curLine = buffer()[pos.y()-1];
-    for (int i = pos.x(); i < curLine.length(); i++) {
-        curLine[i - 1].c = curLine[i].c;
-        curLine[i - 1].fgColor = curLine[i].fgColor;
-        curLine[i - 1].bgColor = curLine[i].bgColor;
-        curLine[i - 1].attrib = curLine[i].attrib;
-    }
-    curLine[curLine.length() - 1].c = ' ';
-    curLine[curLine.length() - 1].fgColor = iTermAttribs.currentFgColor;
-    curLine[curLine.length() - 1].bgColor = iTermAttribs.currentBgColor;
-    curLine[curLine.length() - 1].attrib = iTermAttribs.currentAttrib;
-}
-
-void Terminal::clearAt(QPoint pos)
-{
-    if(pos.y() <= 0 || pos.y()-1 > buffer().size() ||
-            pos.x() <= 0 || pos.x()-1 > buffer()[pos.y()-1].size())
-    {
-        fprintf(stderr, "Warning: trying to clear char out of bounds\n");
-        return;
-    }
-
-    // just in case...
-    while(buffer().size() < pos.y())
-        buffer().append(QList<TermChar>());
-    while(buffer()[pos.y()-1].size() < pos.x() )
-        buffer()[pos.y()-1].append(zeroChar);
-
-    buffer()[pos.y()-1][pos.x()-1].c = ' ';
-    buffer()[pos.y()-1][pos.x()-1].fgColor = iTermAttribs.currentFgColor;
-    buffer()[pos.y()-1][pos.x()-1].bgColor = iTermAttribs.currentBgColor;
-    buffer()[pos.y()-1][pos.x()-1].attrib = iTermAttribs.currentAttrib;
 }
 
 void Terminal::eraseLineAtCursor(int from, int to)
@@ -799,29 +764,38 @@ void Terminal::ansiSequence(const QString& seq)
         break;
 
     case 'P': // delete characters
-        if(!extra.isEmpty()) {
-            unhandled=true;
-            break;
-        }
-        if(params.count()<1)
-            params.append(1);
-        if(params.at(0)==0)
-            params[0]=1;
-        for(int i=0; i<params.at(0); i++)
-            deleteAt(cursorPos());
-        break;
     case '@': // insert blank characters
-        if(!extra.isEmpty()) {
-            unhandled=true;
+    case 'X': { // erase characters without moving the cursor
+        if (!extra.isEmpty()) {
+            unhandled = true;
             break;
         }
-        if(params.count()<1)
-            params.append(1);
-        if(params.at(0)==0)
-            params[0] = 1;
-        for(int i=1; i<=params.at(0); i++)
-            insertAtCursor(zeroChar.c, false, false);
+        int column = cursorPos().x() - 1;
+        int available = iTermSize.width() - column;
+        if (available <= 0)
+            break;
+        int count = qBound(1, params.value(0, 1), available);
+        if (cmdChar == 'X') {
+            eraseLineAtCursor(column + 1, column + count);
+            break;
+        }
+        QList<TermChar> &line = currentLine();
+        while (line.size() < iTermSize.width())
+            line.append(zeroChar);
+        TermChar blank = zeroChar;
+        blank.fgColor = iTermAttribs.currentFgColor;
+        blank.bgColor = iTermAttribs.currentBgColor;
+        blank.attrib = iTermAttribs.currentAttrib;
+        for (int i = 0; i < available; ++i) {
+            if (cmdChar == 'P')
+                line[column + i] = i + count < available ? line[column + i + count] : blank;
+            else {
+                int j = available - i - 1;
+                line[column + j] = j >= count ? line[column + j - count] : blank;
+            }
+        }
         break;
+    }
 
     case 'S':  // scroll up n lines
         if(params.count()<1)
@@ -836,16 +810,6 @@ void Terminal::ansiSequence(const QString& seq)
         if(params.at(0)==0)
             params[0]=1;
         scrollBack(params.at(0));
-        break;
-
-    case 'X': // erase n characters
-        if (params.count() == 1) {
-            for (int i = 0; i < params[0]; i++)
-                insertAtCursor(' ', true, true);
-            setCursorPos(QPoint(cursorPos().x() - params[0], cursorPos().y()));
-        } else {
-            unhandled = true;
-        }
         break;
 
     case 'Z': // back tab
@@ -1114,20 +1078,11 @@ void Terminal::ansiSequence(const QString& seq)
             params[0] = 1;
             params[1] = iTermSize.height();
         }
-        if(params.at(0) < 1)
-            params[0] = 1;
-        if(params.at(1) > iTermSize.height())
-            params[1] = iTermSize.height();
+        if (params.at(0) < 1 || params.at(0) > params.at(1) ||
+            params.at(1) > iTermSize.height())
+            break;
         iMarginTop = params.at(0);
         iMarginBottom = params.at(1);
-        if(iMarginTop >= iMarginBottom) {
-            //invalid scroll region
-            if(iMarginTop == iTermSize.height()) {
-                iMarginTop = iMarginBottom - 1;
-            } else {
-                iMarginBottom = iMarginTop + 1;
-            }
-        }
         setCursorPos(QPoint( 1, iMarginTop ));
         break;
 
@@ -1139,16 +1094,8 @@ void Terminal::ansiSequence(const QString& seq)
         break;
     }
 
-    if (unhandled) {
-        fprintf(stderr, "unhandled ansi sequence '%c' (", cmdChar.toLatin1());
-        if(params.count() > 0) {
-            fprintf(stderr, "%i",params.at(0));
-            for(int i = 1; i < params.count(); i++) {
-                fprintf(stderr, ",%i",params.at(i));
-            }
-        }
-        fprintf(stderr, ") \"%s\"\n", extra.toUtf8().constData());
-    }
+    if (unhandled)
+        fprintf(stderr, "Unhandled ANSI sequence\n");
 }
 
 void Terminal::oscSequence(const QString& seq)
@@ -1165,7 +1112,7 @@ void Terminal::oscSequence(const QString& seq)
         return;
     }
 
-    fprintf(stderr, "unhandled OSC %s\n", seq.toUtf8().constData());
+    fprintf(stderr, "Unhandled OSC sequence\n");
 }
 
 void Terminal::escControlChar(const QString& seq)
@@ -1232,7 +1179,7 @@ void Terminal::escControlChar(const QString& seq)
         iUtil->bellAlert();
     }
     else {
-        fprintf(stderr, "unhandled escape code ESC %s\n", seq.toUtf8().constData());
+        fprintf(stderr, "Unhandled escape sequence\n");
     }
 }
 
@@ -1271,18 +1218,12 @@ const QStringList Terminal::printableLinesFromCursor(int lines, bool withEmptyLi
     return ret;
 }
 
-void Terminal::trimBackBuffer()
-{
-    while(backBuffer().size() > maxScrollBackLines) {
-        backBuffer().removeFirst();
-    }
-}
-
 void Terminal::scrollBack(int lines, int insertAt)
 {
     if(lines <= 0)
         return;
 
+    lines = qMin(lines, iMarginBottom - iMarginTop + 1);
     adjustSelectionPosition(lines);
 
     bool useBackbuffer = true;
@@ -1292,6 +1233,8 @@ void Terminal::scrollBack(int lines, int insertAt)
     }
     insertAt--;
 
+    while (buffer().size() < iMarginBottom)
+        buffer().append(QList<TermChar>());
     while(lines>0) {
         if(!iUseAltScreenBuffer) {
             if(iBackBuffer.size()>0 && useBackbuffer)
@@ -1317,6 +1260,7 @@ void Terminal::scrollFwd(int lines, int removeAt)
     if(lines <= 0)
         return;
 
+    lines = qMin(lines, iMarginBottom - iMarginTop + 1);
     adjustSelectionPosition(-lines);
 
     if(removeAt==-1) {
@@ -1330,14 +1274,16 @@ void Terminal::scrollFwd(int lines, int removeAt)
     while(lines>0) {
         buffer().insert(iMarginBottom, QList<TermChar>());
 
-        if(!iUseAltScreenBuffer)
-            iBackBuffer.append( buffer().takeAt(removeAt) );
+        if(!iUseAltScreenBuffer) {
+            if (iBackBuffer.size() >= maxScrollBackLines)
+                iBackBuffer.removeFirst();
+            iBackBuffer.append(buffer().takeAt(removeAt));
+        }
         else
             buffer().removeAt(removeAt);
 
         lines--;
     }
-    trimBackBuffer();
 }
 
 void Terminal::resetTerminal()
@@ -1384,13 +1330,22 @@ void Terminal::resetTabs()
     }
 }
 
-void Terminal::pasteFromClipboard()
+QString Terminal::clipboardText() const
 {
-    QClipboard *cb = QGuiApplication::clipboard();
+    return QGuiApplication::clipboard()->text();
+}
 
-    if(iPtyIFace && !cb->text().isEmpty()) {
-        resetBackBufferScrollPos();
-        iPtyIFace->writeTerm(cb->text());
+bool Terminal::preparePaste(const QString &text)
+{
+    return iPtyIFace && iPtyIFace->preparePaste(text);
+}
+
+void Terminal::finishPaste(bool accepted)
+{
+    if (iPtyIFace) {
+        if (accepted)
+            resetBackBufferScrollPos();
+        iPtyIFace->finishPaste(accepted);
     }
 }
 
