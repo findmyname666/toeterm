@@ -46,7 +46,8 @@ jobs:
           persist-credentials: false
       - name: Build and check the Sailfish RPM
         run: |
-          mkdir -p source output
+          mkdir -p source
+          install -d -m 0777 output
           git archive HEAD | tar -x -C source
           docker run --rm --privileged \
             -v "$PWD/source:/source:ro" -v "$PWD/output:/output" -e ARCH -e SDK_VERSION "$SDK" \
@@ -56,7 +57,7 @@ jobs:
               mb2 -t "SailfishOS-$SDK_VERSION-$ARCH" build
               version=$(awk "/^Version:/ {print \$2}" rpm/toeterm.spec)
               release=$(awk "/^Release:/ {print \$2}" rpm/toeterm.spec)
-              sudo cp "RPMS/toeterm-$version-$release.$ARCH.rpm" /output/
+              cp "RPMS/toeterm-$version-$release.$ARCH.rpm" /output/
             '
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: matrix.version == '5.1.0.11'
