@@ -1231,23 +1231,9 @@ void Terminal::scrollBack(int lines, int insertAt)
 
     while (buffer().size() < iMarginBottom)
         buffer().append(QList<TermChar>());
-    while(lines>0) {
-        if(!iUseAltScreenBuffer) {
-            if(!iBackBuffer.isEmpty() && atCursor)
-                buffer().insert(insertAt, iBackBuffer.takeLast());
-            else
-                buffer().insert(insertAt, QList<TermChar>());
-        } else {
-            buffer().insert(insertAt, QList<TermChar>());
-        }
-
-        int rm = iMarginBottom;
-        if(rm >= buffer().size())
-            rm = buffer().size()-1;
-
-        buffer().removeAt(rm);
-
-        lines--;
+    for (int line = 0; line < lines; ++line) {
+        buffer().insert(insertAt, QList<TermChar>());
+        buffer().removeAt(iMarginBottom);
     }
 }
 
@@ -1269,7 +1255,7 @@ void Terminal::scrollFwd(int lines, int removeAt)
     while(lines>0) {
         buffer().insert(iMarginBottom, QList<TermChar>());
 
-        if(!iUseAltScreenBuffer) {
+        if (!iUseAltScreenBuffer && !atCursor) {
             if (iBackBuffer.size() >= maxScrollBackLines)
                 iBackBuffer.removeFirst();
             iBackBuffer.append(buffer().takeAt(removeAt));

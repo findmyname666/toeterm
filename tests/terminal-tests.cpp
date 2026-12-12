@@ -29,6 +29,15 @@ int main(int argc, char **argv)
     term.insertInBuffer("\033[12S");
     check(term.backBuffer().size() == 3, "scroll count is bounded by the region");
 
+    Terminal lineEditor;
+    lineEditor.setTermSize(QSize(8, 3));
+    lineEditor.insertInBuffer("history\033[S\033[3;1Hbottom\r\033[L");
+    check(lineEditor.currentLine().isEmpty(), "insert a blank line at the bottom margin");
+    check(lineEditor.backBuffer().size() == 1, "line insertion preserves scrollback");
+    lineEditor.insertInBuffer("bottom\r\033[M");
+    check(lineEditor.currentLine().isEmpty(), "delete a line at the bottom margin");
+    check(lineEditor.backBuffer().size() == 1, "line deletion preserves scrollback");
+
     int sockets[2];
     check(socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) == 0, "create transport");
     pid_t pid = fork();
