@@ -1,4 +1,5 @@
 /*
+    Modified 2026-12-12 for the ToeTerm fork.
     ThumbTerm Copyright Olli Vanhoja
     FingerTerm Copyright 2011-2012 Heikki Holstila <heikki.holstila@gmail.com>
     ToeTerm Copyright 2018 ROZZ, 2019-2022 Matti Viljanen <matti.viljanen@kapsi.fi>
@@ -86,7 +87,8 @@ public:
     Q_INVOKABLE const QStringList printableLinesFromCursor(int lines, bool withEmptyLines);
     Q_INVOKABLE void putString(QString str, bool unEscape=false);
 
-    Q_INVOKABLE void pasteFromClipboard();
+    Q_INVOKABLE QString clipboardText() const;
+    Q_INVOKABLE void pasteText(const QString &text);
     Q_INVOKABLE void copySelectionToClipboard();
     Q_INVOKABLE const QStringList grabURLsFromBuffer();
 
@@ -163,7 +165,8 @@ private:
     TermAttribs iTermAttribs_saved_alt;
 
     QString escSeq;
-    QString oscSeq;
+    bool sequenceTooLong = false;
+    bool pendingOscTerminator = false;
     int escape;
     QRect iSelection;
 

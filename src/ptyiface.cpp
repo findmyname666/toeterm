@@ -1,4 +1,5 @@
 /*
+    Modified 2026-12-12 for the ToeTerm fork.
     ThumbTerm Copyright Olli Vanhoja
     FingerTerm Copyright 2011-2012 Heikki Holstila <heikki.holstila@gmail.com>
     ToeTerm Copyright 2018 ROZZ, 2019-2022 Matti Viljanen <matti.viljanen@kapsi.fi>
@@ -42,7 +43,7 @@ static int childProcessPid = 0;
 void sighandler(int sig)
 {
     if(sig==SIGCHLD) {
-        int pid = wait(nullptr);
+        int pid = childProcessPid > 0 ? waitpid(childProcessPid, nullptr, WNOHANG) : 0;
 
         if(pid > 0 && childProcessPid > 0 &&  pid==childProcessPid) {
             childProcessQuit = true;
@@ -83,18 +84,17 @@ PtyIFace::PtyIFace(int pid, int masterFd, Terminal *term, QString charset, QObje
         iTextCodec = QTextCodec::codecForName(charset.toLatin1());
     if (!iTextCodec)
         iTextCodec = QTextCodec::codecForName("UTF-8");
-    if (!iTextCodec)
-        fprintf(stderr, "No valid text codec\n");
+    iDecoder.reset(iTextCodec->makeDecoder());
 }
 
 PtyIFace::~PtyIFace()
 {
-    if(!childProcessQuit) {
+    if(iPid > 0 && !childProcessQuit) {
         // make the process quit
         kill(iPid, SIGHUP);
         kill(iPid, SIGTERM);
         int status=0;
-        waitpid(-1,&status,0);
+        waitpid(iPid,&status,0);
     }
 }
 
@@ -103,11 +103,14 @@ void PtyIFace::readActivated()
     QByteArray data;
     readTerm(data);
     if(iTerm)
-        iTerm->insertInBuffer( iTextCodec->toUnicode(data) );
+        iTerm->insertInBuffer( iDecoder->toUnicode(data) );
 }
 
 void PtyIFace::changeCharset(QString charset_name) {
-    iTextCodec = QTextCodec::codecForName(charset_name.toLatin1());
+    if (QTextCodec *codec = QTextCodec::codecForName(charset_name.toLatin1())) {
+        iTextCodec = codec;
+        iDecoder.reset(codec->makeDecoder());
+    }
 }
 
 void PtyIFace::resize(QSize newSize)
@@ -124,8 +127,7 @@ void PtyIFace::resize(QSize newSize)
 
 void PtyIFace::writeTerm(const QString &chars)
 {
-    // The replace allows passing escape sequences from Actions correctly.
-    writeTerm( iTextCodec->fromUnicode(chars).replace("\\!033","\\033") );
+    writeTerm(iTextCodec->fromUnicode(chars));
 }
 
 void PtyIFace::writeTerm(const QByteArray &chars)
@@ -145,9 +147,9 @@ void PtyIFace::readTerm(QByteArray &chars)
 
     int ret = 0;
     char ch[64];
-    while(ret != -1) {
+    do {
         ret = read(iMasterFd, &ch, 64);
         if(ret > 0)
             chars.append(static_cast<const char*>(ch), ret);
-    }
+    } while(ret > 0 && chars.size() < 65536);
 }

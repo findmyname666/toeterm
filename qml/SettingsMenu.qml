@@ -1,4 +1,5 @@
 /*
+    Modified 2026-12-12 for the ToeTerm fork.
     ThumbTerm Copyright Olli Vanhoja
     FingerTerm Copyright 2011-2012 Heikki Holstila <heikki.holstila@gmail.com>
     ToeTerm Copyright 2018 ROZZ, 2019-2022 Matti Viljanen <matti.viljanen@kapsi.fi>
@@ -53,6 +54,35 @@ Page {
         id: colorsWindow
         property variant schemes: keyLoader.availableColorSchemes()
         property string currentScheme: util.settingsValue("ui/colorScheme");
+    }
+    Component {
+        id: pasteDialog
+        Dialog {
+            property string pasteContents
+            onAccepted: term.pasteText(pasteContents)
+            SilicaFlickable {
+                anchors.fill: parent
+                contentHeight: preview.height
+                Column {
+                    id: preview
+                    width: parent.width
+                    DialogHeader { acceptText: qsTr("Paste") }
+                    Label {
+                        x: Theme.horizontalPageMargin
+                        width: parent.width - 2 * x
+                        wrapMode: Text.Wrap
+                        text: qsTr("This text contains line breaks or control characters. Pasting it can run commands.")
+                    }
+                    Label {
+                        x: Theme.horizontalPageMargin
+                        width: parent.width - 2 * x
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WrapAnywhere
+                        text: JSON.stringify(pasteContents)
+                    }
+                }
+            }
+        }
     }
     function applyCharset(charsetName) {
         util.setSettingsValue("terminal/charset", charsetName);
@@ -109,7 +139,12 @@ Page {
                     text: qsTr("Paste")
                     width: parent.width / 2 - Theme.paddingLarge / 2
                     onClicked: {
-                        term.pasteFromClipboard();
+                        var text = term.clipboardText()
+                        if (/[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(text)) {
+                            pageStack.push(pasteDialog, { pasteContents: text })
+                            return
+                        }
+                        term.pasteText(text)
                         pageStack.pop();
                     }
                     enabled: cpMenu.enablePaste

@@ -1,4 +1,5 @@
 /*
+    Modified 2026-12-12 for the ToeTerm fork.
     ThumbTerm Copyright Olli Vanhoja
     FingerTerm Copyright 2011-2012 Heikki Holstila <heikki.holstila@gmail.com>
     ToeTerm Copyright 2018 ROZZ, 2019-2022 Matti Viljanen <matti.viljanen@kapsi.fi>
@@ -171,9 +172,8 @@ void Terminal::putString(QString str, bool unEscape)
         }
     }
 
-    // Note: PtyIface.writeTerm() performs bytearray.replace("\\!033", "\033")
-    // after UTF8-to-ASCII conversion in order to make it possible
-    // to pass the escape sequence string from saved ActionItem to terminal.
+    if (unEscape)
+        str.replace("\\!033", "\\033");
 
     if(iPtyIFace)
         iPtyIFace->writeTerm(str);
@@ -358,6 +358,30 @@ void Terminal::insertInBuffer(const QString& chars)
     for(int i=0; i<chars.size(); i++) {
         ch = chars.at(i);
         latin = ch.toLatin1();
+        if (escape == ']' && (latin == '\a' || (pendingOscTerminator && latin == '\\'))) {
+            if (!sequenceTooLong)
+                oscSequence(escSeq);
+            escape = -1;
+            pendingOscTerminator = false;
+            escSeq.clear();
+            continue;
+        }
+        if (latin == ch_ESC) {
+            pendingOscTerminator = escape == ']';
+            if (!pendingOscTerminator) {
+                escape = 0;
+                escSeq.clear();
+                sequenceTooLong = false;
+            }
+            continue;
+        }
+        if (pendingOscTerminator) {
+            // ESC followed by anything except backslash starts a new sequence.
+            pendingOscTerminator = false;
+            escape = 0;
+            escSeq.clear();
+            sequenceTooLong = false;
+        }
         if(latin=='\n' || latin==11 || latin==12) {  // line feed, vertical tab or form feed
             if(cursorPos().y()==iMarginBottom) {
                 scrollFwd(1);
@@ -379,13 +403,7 @@ void Terminal::insertInBuffer(const QString& chars)
             setCursorPos(QPoint(cursorPos().x()-1,cursorPos().y()));
         }
         else if(latin=='\a') {  // BEL
-            if(escape==']') {  // BEL also ends OSC sequence
-                escape=-1;
-                oscSequence(oscSeq);
-                oscSeq.clear();
-            } else {
-                iUtil->bellAlert();
-            }
+            iUtil->bellAlert();
         }
         else if(latin=='\t') {  //tab
             if(cursorPos().y() <= iTabStops.size()) {
@@ -401,57 +419,37 @@ void Terminal::insertInBuffer(const QString& chars)
         }
         else {
             if( escape>=0 ) {
-                if( escape==0 && (latin=='[') ) {
-                    escape='['; //ansi sequence
-                    escSeq += ch;
-                }
-                else if( escape==0 && (latin==']') ) {
-                    escape=']'; //osc sequence
-                    oscSeq += ch;
-                }
-                else if( escape==0 && multiCharEscapes.contains(latin)) {
+                if (escape == 0) {
+                    if (latin != '[' && latin != ']' && !multiCharEscapes.contains(latin)) {
+                        escControlChar(QByteArray(1, latin));
+                        escape = -1;
+                        continue;
+                    }
                     escape = latin;
                     escSeq += ch;
-                }
-                else if( escape==0 && latin=='\\' ) {  // ESC\ also ends OSC sequence
-                    escape=-1;
-                    oscSequence(oscSeq);
-                    oscSeq.clear();
-                }
-                else if (latin==ch_ESC) {
-                    escape = 0;
-                }
-                else if( escape=='[' || multiCharEscapes.contains(static_cast<char>(escape)) ) {
-                    escSeq += ch;
-                }
-                else if( escape==']' ) {
-                    oscSeq += ch;
-                }
-                else if( multiCharEscapes.contains(static_cast<char>(escape)) ) {
-                    escSeq += ch;
-                }
-                else {
-                    escControlChar(QByteArray(1,latin));
-                    escape=-1;
+                    continue;
                 }
 
-                if( escape=='[' && latin >= 64 && latin <= 126 && latin != '[' ) {
-                    ansiSequence(escSeq);
-                    escape=-1;
-                    escSeq.clear();
-                }
-                if( multiCharEscapes.contains(static_cast<char>(escape)) && escSeq.length()>=2 ) {
+                // Keep consuming oversized sequences until their terminator.
+                if (escSeq.size() < 4096)
+                    escSeq += ch;
+                else
+                    sequenceTooLong = true;
+
+                if (escape == '[' && latin >= 64 && latin <= 126 && latin != '[') {
+                    if (!sequenceTooLong)
+                        ansiSequence(escSeq);
+                } else if (multiCharEscapes.contains(static_cast<char>(escape))) {
                     escControlChar(escSeq);
-                    escape=-1;
-                    escSeq.clear();
+                } else {
+                    continue;
                 }
+                escape = -1;
+                escSeq.clear();
             } else {
                 if (ch.isPrint())
                     insertAtCursor(ch, !iReplaceMode);
-                else if (latin==ch_ESC)
-                    escape=0;
-                else if (latin != 0)
-                    fprintf(stderr, "unprintable char %c\n", latin);
+
             }
         }
     }
@@ -1139,16 +1137,8 @@ void Terminal::ansiSequence(const QString& seq)
         break;
     }
 
-    if (unhandled) {
-        fprintf(stderr, "unhandled ansi sequence '%c' (", cmdChar.toLatin1());
-        if(params.count() > 0) {
-            fprintf(stderr, "%i",params.at(0));
-            for(int i = 1; i < params.count(); i++) {
-                fprintf(stderr, ",%i",params.at(i));
-            }
-        }
-        fprintf(stderr, ") \"%s\"\n", extra.toUtf8().constData());
-    }
+    if (unhandled)
+        fprintf(stderr, "Unhandled ANSI sequence\n");
 }
 
 void Terminal::oscSequence(const QString& seq)
@@ -1165,7 +1155,7 @@ void Terminal::oscSequence(const QString& seq)
         return;
     }
 
-    fprintf(stderr, "unhandled OSC %s\n", seq.toUtf8().constData());
+    fprintf(stderr, "Unhandled OSC sequence\n");
 }
 
 void Terminal::escControlChar(const QString& seq)
@@ -1232,7 +1222,7 @@ void Terminal::escControlChar(const QString& seq)
         iUtil->bellAlert();
     }
     else {
-        fprintf(stderr, "unhandled escape code ESC %s\n", seq.toUtf8().constData());
+        fprintf(stderr, "Unhandled escape sequence\n");
     }
 }
 
@@ -1384,13 +1374,16 @@ void Terminal::resetTabs()
     }
 }
 
-void Terminal::pasteFromClipboard()
+QString Terminal::clipboardText() const
 {
-    QClipboard *cb = QGuiApplication::clipboard();
+    return QGuiApplication::clipboard()->text();
+}
 
-    if(iPtyIFace && !cb->text().isEmpty()) {
+void Terminal::pasteText(const QString &text)
+{
+    if(iPtyIFace && !text.isEmpty()) {
         resetBackBufferScrollPos();
-        iPtyIFace->writeTerm(cb->text());
+        iPtyIFace->writeTerm(text);
     }
 }
 

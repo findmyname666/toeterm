@@ -1,4 +1,5 @@
 /*
+    Modified 2026-12-12 for the ToeTerm fork.
     ThumbTerm Copyright Olli Vanhoja
     FingerTerm Copyright 2011-2012 Heikki Holstila <heikki.holstila@gmail.com>
     ToeTerm Copyright 2018 ROZZ, 2019-2022 Matti Viljanen <matti.viljanen@kapsi.fi>
@@ -25,6 +26,7 @@
 #include <QByteArray>
 #include <QSize>
 #include <QTextCodec>
+#include <QScopedPointer>
 
 class Terminal;
 
@@ -60,6 +62,7 @@ private:
     QSocketNotifier *iReadNotifier;
 
     QTextCodec *iTextCodec;
+    QScopedPointer<QTextDecoder> iDecoder;
 };
 
 #endif // PTYIFACE_H
