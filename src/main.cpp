@@ -224,6 +224,7 @@ int main(int argc, char *argv[])
     copyFileFromResources(":/data/Solarized_Dark.colors", util.configPath()+"/Solarized_Dark.colors");
     copyFileFromResources(":/data/Solarized_Dark_Alternative.colors", util.configPath()+"/Solarized_Dark_Alternative.colors");
     copyFileFromResources(":/data/Solarized_Light.colors", util.configPath()+"/Solarized_Light.colors");
+    copyFileFromResources(":/data/Slate_Dark.colors", util.configPath()+"/Slate_Dark.colors");
 
     // Assume every language comes with the "extra" (F1...F12) flavor.
     QStringList layouts;
@@ -307,7 +308,7 @@ void defaultSettings(QSettings* settings)
             "Show memory usage"     "\x1F" "cat /proc/meminfo | head -16\\n"                        "\x1F"         "\x1E"
             "Show CPU hogs"         "\x1F" "ps -e -o pid,%cpu,%mem,cmd --sort=-%cpu | head -n 6\\n" "\x1F"         "\x1E"
             "Resume screen"         "\x1F" "screen -Dr\\n"                                          "\x1F" "irssi" "\x1E"
-            "Detach screen"         "\x1F" "\\x01d"                                                 "\x1F" "irssi" "\x1E"
+            "Detach tmux"           "\x1F" "\\x02" "d"                                             "\x1F" "irssi" "\x1E"
             "Change window title"   "\x1F" "printf '\\!033]2;ToeNails\\a'\\n"                       "\x1F"         "\x1E"
             "Edit settings.ini"     "\x1F" "nano ~/.config/ToeTerm/settings.ini\\n"                 "\x1F"         "\x1E"
             "Restart mpris-proxy"   "\x1F" "systemctl --user restart mpris-proxy\\n"                "\x1F";
@@ -360,21 +361,33 @@ void defaultSettings(QSettings* settings)
         }
         item++;
     }
+
+    // Replace the exact old preset while preserving any user-edited actions.
+    const QString actions = settings->value("gen/actions").toString();
+    QStringList entries = actions.split(QChar(0x1e));
+    const int oldDetach = entries.indexOf(QStringLiteral("Detach screen\x1f" "\\x01d\x1f" "irssi"));
+    if (oldDetach >= 0) {
+        entries[oldDetach] = QStringLiteral("Detach tmux\x1f" "\\x02" "d\x1f" "irssi");
+        settings->setValue("gen/actions", entries.join(QChar(0x1e)));
+    }
 }
 
 void copyFileFromResources(QString from, QString to)
 {
-    // copy a file from resources to the config dir if it does not exist there
-    QFileInfo toFile(to);
-    if(!toFile.exists()) {
-        QFile newToFile(toFile.absoluteFilePath());
-        QResource res(from);
-        if (newToFile.open(QIODevice::WriteOnly)) {
-            newToFile.write( reinterpret_cast<const char*>(res.data()) );
-            newToFile.close();
-        } else {
-            fprintf(stderr, "failed to copy default config from resources\n");
-        }
+    if (QFile::exists(to))
+        return;
+
+    QFile source(from);
+    QSaveFile destination(to);
+    if (!QDir().mkpath(QFileInfo(to).absolutePath()) ||
+        !source.open(QIODevice::ReadOnly) || !destination.open(QIODevice::WriteOnly)) {
+        fprintf(stderr, "failed to open default config for copying\n");
+        return;
+    }
+    const QByteArray contents = source.readAll();
+    if (source.error() != QFileDevice::NoError ||
+        destination.write(contents) != contents.size() || !destination.commit()) {
+        fprintf(stderr, "failed to copy default config from resources\n");
     }
 }
 

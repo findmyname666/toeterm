@@ -615,9 +615,9 @@ Page {
                         onClicked: {
                             colorsWindow.currentScheme = modelData;
                             util.setSettingsValue("ui/colorScheme", modelData);
-                            pageStack.previousPage().textRenderItem.loadColorScheme(modelData);
-                            pageStack.previousPage().bgDrawItem.color = "#" + pageStack.previousPage().textRenderItem.getColor("colors/bgColor");
-                            pageStack.previousPage().bgTimerItem.restart();
+                            var terminalPage = pageStack.previousPage(settingsPage);
+                            terminalPage.textRenderItem.loadColorScheme(modelData);
+                            terminalPage.bgTimerItem.restart();
                         }
                     }
                 }

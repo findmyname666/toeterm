@@ -893,9 +893,9 @@ void Terminal::ansiSequence(const QString& seq)
                 if(params.count() == 3 && params[1] == 5 &&
                    params[2] >= 0 && params[2] <= 255) {
                     if(params[0] == 38)
-                        iTermAttribs.currentFgColor = iRenderer->color(params[2]);
+                        iTermAttribs.currentFgColor = TerminalColor(params[2]);
                     else
-                        iTermAttribs.currentBgColor = iRenderer->color(params[2]);
+                        iTermAttribs.currentBgColor = TerminalColor(params[2]);
                 }
                 // truecolor (KDE konsole)
                 else if(params.count() == 5 && params[1] == 2 &&
@@ -946,20 +946,20 @@ void Terminal::ansiSequence(const QString& seq)
 
             foreach(int p, params) {
                 if(p >= 30 && p<= 37) {
-                    iTermAttribs.currentFgColor = iRenderer->color(p-30);
+                    iTermAttribs.currentFgColor = TerminalColor(p-30);
                 }
                 if(p >= 40 && p<= 47) {
-                    iTermAttribs.currentBgColor = iRenderer->color(p-40);
+                    iTermAttribs.currentBgColor = TerminalColor(p-40);
                 }
             }
 
             // high-intensity regular-weight extension (nonstandard)
             foreach(int p, params) {
                 if(p >= 90 && p<= 97) {
-                    iTermAttribs.currentFgColor = iRenderer->color(p-90+8);
+                    iTermAttribs.currentFgColor = TerminalColor(p-90+8);
                 }
                 if(p >= 100 && p<= 107) {
-                    iTermAttribs.currentBgColor = iRenderer->color(p-100+8);
+                    iTermAttribs.currentBgColor = TerminalColor(p-100+8);
                 }
             }
 
