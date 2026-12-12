@@ -37,7 +37,7 @@ TextRender::TextRender(QQuickItem *parent) :
 }
 
 void TextRender::loadColorScheme(QString layoutName) {
-    colorScheme = new QSettings(QDir::homePath()+"/.config/ToeTerm/" + layoutName + ".colors", QSettings::IniFormat);
+    colorScheme.reset(new QSettings(QDir::homePath()+"/.config/ToeTerm/" + layoutName + ".colors", QSettings::IniFormat));
     if(!colorScheme->contains("colors/bgColor"))
         colorScheme->setValue("colors/bgColor", "000000");
     if(!colorScheme->contains("colors/bdColor"))
@@ -116,24 +116,26 @@ void TextRender::updatePalette() {
     iColorTable.append(qColorFromHex("colors/bgColor"));
     iColorTable.append(qColorFromHex("colors/fgColor"));
     iColorTable.append(qColorFromHex("colors/bdColor"));
-    if(iColorTable.size() != 256+3)
+    if (iColorTable.size() != BorderColor + 1)
         fprintf(stderr, "invalid color table\n");
     update();
 }
 
-QColor TextRender::color(int i) {
-    return (i >= 0 && i < iColorTable.size()) ? iColorTable.at(i) : QColor(128,128,128);
+QColor TextRender::color(const TerminalColor &value) const
+{
+    if (value.paletteIndex < 0)
+        return value.rgb;
+    return iColorTable.value(value.paletteIndex, QColor(128, 128, 128));
 }
 
-QColor TextRender::qColorFromHex(QString hex) {
-    int r, g, b;
-    char *sthex = colorScheme->value(hex).toString().toUtf8().data();
-    sscanf(sthex, "%02x%02x%02x", &r, &g, &b);
-    return QColor(r, g, b);
+QColor TextRender::qColorFromHex(QString key)
+{
+    const QColor parsed(QStringLiteral("#") + getColor(key));
+    return parsed.isValid() ? parsed : QColor(128, 128, 128);
 }
 
 QString TextRender::getColor(QString name) {
-    return colorScheme->value(name).toString();
+    return colorScheme ? colorScheme->value(name).toString() : QString();
 }
 
 TextRender::~TextRender()
@@ -174,7 +176,7 @@ void TextRender::paint(QPainter* painter)
         QPoint cursor = cursorPixelPos();
         QSize csize = cursorPixelSize();
         painter->setPen(Qt::transparent);
-        painter->setBrush(iTerm->defaultFgColor);
+        painter->setBrush(color(iTerm->defaultFgColor));
         painter->drawRect(cursor.x(), cursor.y(), csize.width(), csize.height());
     }
 
@@ -217,10 +219,6 @@ void TextRender::paintFromBuffer(QPainter* painter, QList<QList<TermChar> >& buf
     const int leftmargin = 2;
     int cutAfter = property("cutAfter").toInt() + iFontDescent;
 
-    TermChar tmp = iTerm->zeroChar;
-    TermChar nextAttrib = iTerm->zeroChar;
-    TermChar currAttrib = iTerm->zeroChar;
-    int currentX = leftmargin;
     for(int i=from; i<to; i++) {
         y += iFontHeight;
 
@@ -229,61 +227,32 @@ void TextRender::paintFromBuffer(QPainter* painter, QList<QList<TermChar> >& buf
         else
             painter->setOpacity(static_cast<qreal>(1.0));
 
-        int xcount = qMin(buffer.at(i).count(), iTerm->termSize().width());
+        const auto &row = buffer.at(i);
+        const int columns = qMin(row.size(), iTerm->termSize().width());
+        for (bool background : {true, false}) {
+            int start = 0;
+            for (int column = 0; column < columns; ++column) {
+                const TermChar &cell = row.at(column);
+                if (column + 1 < columns) {
+                    const TermChar &next = row.at(column + 1);
+                    if (cell.attrib == next.attrib && cell.bgColor == next.bgColor &&
+                        cell.fgColor == next.fgColor)
+                        continue;
+                }
 
-        // background for the current line
-        currentX = leftmargin;
-        int fragWidth = 0;
-        painter->setPen(Qt::transparent);
-        for(int j=0; j<xcount; j++) {
-            tmp = buffer[i][j];
-            fragWidth += iFontWidth;
-            if (j==0) {
-                currAttrib = tmp;
-                nextAttrib = tmp;
-            } else if (j<xcount-1) {
-                nextAttrib = buffer[i][j+1];
-            }
-
-            if (currAttrib.attrib != nextAttrib.attrib ||
-                currAttrib.bgColor != nextAttrib.bgColor ||
-                currAttrib.fgColor != nextAttrib.fgColor ||
-                j==xcount-1)
-            {
-                drawBgFragment(painter, currentX, y-iFontHeight+iFontDescent, fragWidth, currAttrib);
-                currentX += fragWidth;
-                fragWidth = 0;
-                currAttrib.attrib = nextAttrib.attrib;
-                currAttrib.bgColor = nextAttrib.bgColor;
-                currAttrib.fgColor = nextAttrib.fgColor;
-            }
-        }
-
-        // text for the current line
-        QString line;
-        currentX = leftmargin;
-        painter->setBrush(Qt::transparent);
-        for (int j=0; j<xcount; j++) {
-            tmp = buffer[i][j];
-            line += tmp.c;
-            if (j==0) {
-                currAttrib = tmp;
-                nextAttrib = tmp;
-            } else if(j<xcount-1) {
-                nextAttrib = buffer[i][j+1];
-            }
-
-            if (currAttrib.attrib != nextAttrib.attrib ||
-                currAttrib.bgColor != nextAttrib.bgColor ||
-                currAttrib.fgColor != nextAttrib.fgColor ||
-                j==xcount-1)
-            {
-                drawTextFragment(painter, currentX, y, line, currAttrib);
-                currentX += iFontWidth*line.length();
-                line.clear();
-                currAttrib.attrib = nextAttrib.attrib;
-                currAttrib.bgColor = nextAttrib.bgColor;
-                currAttrib.fgColor = nextAttrib.fgColor;
+                const int x = leftmargin + start * iFontWidth;
+                const int length = column - start + 1;
+                if (background) {
+                    drawBgFragment(painter, x, y - iFontHeight + iFontDescent,
+                                   length * iFontWidth, cell);
+                } else {
+                    QString text;
+                    text.reserve(length);
+                    for (int index = start; index <= column; ++index)
+                        text.append(row.at(index).c);
+                    drawTextFragment(painter, x, y, text, cell);
+                }
+                start = column + 1;
             }
         }
     }
@@ -291,12 +260,13 @@ void TextRender::paintFromBuffer(QPainter* painter, QList<QList<TermChar> >& buf
 
 void TextRender::drawBgFragment(QPainter* painter, int x, int y, int width, TermChar style)
 {
-    QColor bg = (style.attrib & attribNegative) ? style.fgColor : style.bgColor;
+    const TerminalColor &bg = (style.attrib & attribNegative) ? style.fgColor : style.bgColor;
 
-    if (bg == iTerm->defaultBgColor)
+    if (bg.paletteIndex == DefaultBackground)
         return;
 
-    painter->setBrush(bg);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(color(bg));
     painter->drawRect(x, y, width, iFontHeight);
 }
 
@@ -307,7 +277,7 @@ void TextRender::drawTextFragment(QPainter* painter, int x, int y, QString text,
         painter->setFont(iFont);
     }
 
-    painter->setPen((style.attrib & attribNegative) ? style.bgColor : style.fgColor);
+    painter->setPen(color((style.attrib & attribNegative) ? style.bgColor : style.fgColor));
     painter->drawText(x, y, text);
 }
 

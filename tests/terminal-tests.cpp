@@ -38,6 +38,15 @@ int main(int argc, char **argv)
     check(lineEditor.currentLine().isEmpty(), "delete a line at the bottom margin");
     check(lineEditor.backBuffer().size() == 1, "line deletion preserves scrollback");
 
+    Terminal colors;
+    colors.setTermSize(QSize(8, 3));
+    colors.insertInBuffer("a\033[31mb\033[38;2;12;34;56mc\033[0md");
+    const auto &cells = colors.currentLine();
+    check(cells.at(0).fgColor.paletteIndex == DefaultForeground, "use the scheme foreground");
+    check(cells.at(1).fgColor.paletteIndex == 1, "keep palette colors as indices");
+    check(cells.at(2).fgColor.rgb == QColor(12, 34, 56), "preserve explicit RGB colors");
+    check(cells.at(3).fgColor.paletteIndex == DefaultForeground, "restore the scheme foreground");
+
     int sockets[2];
     check(socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) == 0, "create transport");
     pid_t pid = fork();

@@ -31,10 +31,29 @@ class PtyIFace;
 class Util;
 class QQuickView;
 
+// Keep palette references in the buffer so a scheme change recolors old output.
+struct TerminalColor {
+    explicit TerminalColor(int index = 0) : paletteIndex(index) {}
+    TerminalColor(const QColor &color) : paletteIndex(-1), rgb(color) {}
+
+    bool operator==(const TerminalColor &other) const {
+        return paletteIndex == other.paletteIndex && rgb == other.rgb;
+    }
+
+    int paletteIndex;
+    QColor rgb;
+};
+
+enum TerminalPaletteIndex {
+    DefaultBackground = 256,
+    DefaultForeground,
+    BorderColor
+};
+
 struct TermChar {
     QChar c;
-    QColor fgColor;
-    QColor bgColor;
+    TerminalColor fgColor;
+    TerminalColor bgColor;
     int attrib;
 };
 
@@ -50,8 +69,8 @@ struct TermAttribs {
     bool wrapAroundMode;
     bool originMode;
 
-    QColor currentFgColor;
-    QColor currentBgColor;
+    TerminalColor currentFgColor;
+    TerminalColor currentBgColor;
     int currentAttrib;
 };
 
@@ -59,10 +78,6 @@ class Terminal : public QObject
 {
     Q_OBJECT
 public:
-    // These are indexes in the TextRender.iColorTable array.
-    // See http://www.calmar.ws/vim/256-xterm-24bit-rgb-color-chart.html
-    // for a map of index -> color
-
     explicit Terminal(QObject *parent = nullptr);
     virtual ~Terminal() {}
     void setRenderer(TextRender* tr);
@@ -110,8 +125,8 @@ public:
 
     TermChar zeroChar;
 
-    QColor defaultFgColor = QColor(192,192,192);
-    QColor defaultBgColor = QColor(0,0,0);
+    const TerminalColor defaultFgColor{DefaultForeground};
+    const TerminalColor defaultBgColor{DefaultBackground};
 
 signals:
     void cursorPosChanged(QPoint newPos);

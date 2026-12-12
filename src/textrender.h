@@ -61,7 +61,7 @@ public:
     Q_INVOKABLE QPoint cursorPixelPos();
     Q_INVOKABLE QSize cursorPixelSize();
 
-    QColor color(int i);
+    QColor color(const TerminalColor &value) const;
     QColor qColorFromHex(QString hex);
     void updatePalette();
     Q_INVOKABLE void loadColorScheme(QString layoutName);
@@ -100,7 +100,7 @@ private:
 
     QList<QColor> iColorTable;
 
-    QSettings *colorScheme;
+    QScopedPointer<QSettings> colorScheme;
 };
 
 #endif // TEXTRENDER_H
