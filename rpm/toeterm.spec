@@ -12,7 +12,7 @@ Name:       toeterm
 Summary:    A terminal emulator with a custom virtual keyboard
 # Update .pro file too
 Version:    1.9.18
-Release:    0.rc.1
+Release:    0.rc.177
 Group:      System/Base
 License:    GPLv2
 URL:        http://github.com/direc85/toeterm
