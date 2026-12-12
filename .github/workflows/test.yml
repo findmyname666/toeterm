@@ -23,14 +23,23 @@ jobs:
       - run: node --test tests/*.test.cjs
 
   build:
+    name: Build ${{ matrix.version }} (${{ matrix.arch }})
     needs: test
     runs-on: ubuntu-24.04
     strategy:
       matrix:
         arch: [aarch64, armv7hl]
+        version: ['5.1.0.11']
+        include:
+          - version: '5.1.0.11'
+            digest: sha256:31ba115546972af3630f4690acc204a4e09701358ae39be1883ca70e0eadda86
+          - version: '5.2.0.15'
+            arch: aarch64
+            digest: sha256:e7c4379393b17ee63d7f7443ce9930c315a61fdb2e732016346ccbe8c934435e
     env:
       ARCH: ${{ matrix.arch }}
-      SDK: coderus/sailfishos-platform-sdk:5.1.0.11@sha256:31ba115546972af3630f4690acc204a4e09701358ae39be1883ca70e0eadda86
+      SDK_VERSION: ${{ matrix.version }}
+      SDK: coderus/sailfishos-platform-sdk:${{ matrix.version }}@${{ matrix.digest }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -40,16 +49,17 @@ jobs:
           mkdir -p source output
           git archive HEAD | tar -x -C source
           docker run --rm --privileged \
-            -v "$PWD/source:/source:ro" -v "$PWD/output:/output" -e ARCH "$SDK" \
+            -v "$PWD/source:/source:ro" -v "$PWD/output:/output" -e ARCH -e SDK_VERSION "$SDK" \
             /bin/bash -euc '
               mkdir -p build && cd build
               cp -R /source/. .
-              mb2 -t "SailfishOS-5.1.0.11-$ARCH" build
+              mb2 -t "SailfishOS-$SDK_VERSION-$ARCH" build
               version=$(awk "/^Version:/ {print \$2}" rpm/toeterm.spec)
               release=$(awk "/^Release:/ {print \$2}" rpm/toeterm.spec)
               sudo cp "RPMS/toeterm-$version-$release.$ARCH.rpm" /output/
             '
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: matrix.version == '5.1.0.11'
         with:
           name: rpm-${{ matrix.arch }}
           path: output/*.rpm
