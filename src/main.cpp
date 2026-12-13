@@ -225,6 +225,7 @@ int main(int argc, char *argv[])
     copyFileFromResources(":/data/Solarized_Dark_Alternative.colors", util.configPath()+"/Solarized_Dark_Alternative.colors");
     copyFileFromResources(":/data/Solarized_Light.colors", util.configPath()+"/Solarized_Light.colors");
     copyFileFromResources(":/data/Slate_Dark.colors", util.configPath()+"/Slate_Dark.colors");
+    copyFileFromResources(":/data/Slate_Warm.colors", util.configPath()+"/Slate_Warm.colors");
 
     // Assume every language comes with the "extra" (F1...F12) flavor.
     QStringList layouts;

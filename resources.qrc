@@ -27,5 +27,6 @@
         <file>data/Solarized_Dark.colors</file>
         <file>data/Solarized_Light.colors</file>
         <file>data/Slate_Dark.colors</file>
+        <file>data/Slate_Warm.colors</file>
     </qresource>
 </RCC>
