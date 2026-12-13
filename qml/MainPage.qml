@@ -522,6 +522,17 @@ Page {
                 }
             });
         }
+        onCanceled: {
+            for (var pointId in pressedKeys) {
+                var key = pressedKeys[pointId];
+                if (key)
+                    key.handleCancel();
+            }
+            pressedKeys = ({});
+            firstTouchId = -1;
+            spacePressed = false;
+            visualKeyFeedbackRect.visible = false;
+        }
         onReleased: {
             touchPoints.forEach(function (touchPoint) {
                 var t_y = touchPoint.y + y;

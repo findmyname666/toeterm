@@ -39,6 +39,7 @@ Rectangle {
 
     // mouse input handling
     property int clickThreshold: 20
+    property bool touchDown: false
     property bool isClick: false
     property int pressMouseY: 0
     property int pressMouseX: 0
@@ -62,8 +63,10 @@ Rectangle {
     Rectangle {
         id: highlightedBackground
         anchors.fill: parent
-        visible: false
+        visible: key.touchDown
         color: keyboard.keyHilightBgColor
+        border.width: keyboard.active ? 0 : 1
+        border.color: keyboard.keyFgColor
     }
 
     Image {
@@ -239,9 +242,7 @@ Rectangle {
         pressMouseX = x;
         pressMouseY = y;
 
-        if (keyboard.active) {
-            highlightedBackground.visible = true;
-        }
+        touchDown = true;
 
         keyboard.currentKeyPressed = key;
         util.keyPressFeedback();
@@ -279,11 +280,30 @@ Rectangle {
         return true;
     }
 
-    function handleRelease(touchArea, x, y, passKey) {
+    function clearPressFeedback() {
         keyRepeatStarter.stop();
         keyRepeatTimer.stop();
-        highlightedBackground.visible = false;
-        keyboard.currentKeyPressed = null;
+        touchDown = false;
+        if (keyboard.currentKeyPressed === key)
+            keyboard.currentKeyPressed = null;
+    }
+
+    function handleCancel() {
+        if (!touchDown)
+            return;
+
+        clearPressFeedback();
+        if (sticky) {
+            becomesSticky = false;
+            if (stickiness === 0)
+                keyboard.keyModifiers &= ~code;
+            if (keyboard.currentStickyPressed === key)
+                keyboard.currentStickyPressed = null;
+        }
+    }
+
+    function handleRelease(touchArea, x, y, passKey) {
+        clearPressFeedback();
 
         if (sticky && !becomesSticky) {
             keyboard.keyModifiers &= ~code
