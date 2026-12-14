@@ -106,13 +106,11 @@ Page {
                 if (util.settingsValueBool("ui/showBackground")) {
                     vkb.backgroundColorActive = Theme.rgba("#" + textrender.getColor("colors/vkbBgColor"), Theme.highlightBackgroundOpacity * 1.5);
                     vkb.keyHilightBgColor = Theme.rgba("#" + textrender.getColor("colors/vkbBgColor"), Theme.highlightBackgroundOpacity * 2.25);
-                    vkb.indicatorColor = "#" + textrender.getColor("colors/vkbBgColor")
                     lineView.color = Theme.rgba("#" + textrender.getColor("colors/vkbBgColor"), Theme.highlightBackgroundOpacity * 1.5);
                     lineView.fgColor = "#" + textrender.getColor("colors/fgColor");
                 } else {
                     vkb.backgroundColorActive = Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity * 0.5);
                     vkb.keyHilightBgColor = Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity);
-                    vkb.indicatorColor = Theme.highlightBackgroundColor
                     lineView.color = Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity * 0.5);
                     lineView.fgColor = "#ffffff";
                 }
@@ -213,11 +211,8 @@ Page {
 
         function vkbKeypress(key,modifiers) {
 
-            // If the user pressed an arrow key, the Page Up / Page Down key or the space key,
-            // process the key press normally but don't wake the keyboard (to make
-            // it easier to navigate through long documents without having the keyboard
-            // constantly pop-up).
-            if (vkb.active || !vkb.isPassiveKey(key))
+            // Keep the terminal visible when scrolling with arrows or page keys.
+            if (vkb.active || !vkb.isNavigationKey(key))
                 wakeVKB();
             term.keyPress(key,modifiers);
         }
@@ -373,7 +368,7 @@ Page {
         // visual key press feedback...
         // easier to work with the coordinates if it's here and not under keyboard element
         id: visualKeyFeedbackRect
-        color: vkb.keyFgColor
+        color: bgDraw.visible ? bgDraw.color : Theme.primaryColor
         font.pointSize: Theme.fontSizeLarge
         visible: false
         z: 200
@@ -405,7 +400,7 @@ Page {
             height: parent.height + Theme.paddingLarge
             width: Math.max(parent.width + Theme.paddingLarge, height * 0.8)
             radius: 5
-            color: vkb.indicatorColor
+            color: bgDraw.visible ? vkb.keyFgColor : Theme.highlightBackgroundColor
             clip: false
             z: -1
         }
@@ -436,6 +431,7 @@ Page {
 
     Keyboard {
         id: vkb
+        keyFgColor: bgDraw.visible ? lineView.fgColor : Theme.primaryColor
         property bool visibleSetting: true
         x: 0
         y: parent.height-vkb.height
@@ -463,20 +459,23 @@ Page {
         id: multiTouchArea
         anchors.fill: parent
         property int firstTouchId: -1
+        property bool trackTerminalGesture: false
         property var pressedKeys: ({})
         property real spaceXswipe;
         property bool spacePressed: false;
         onPressed: {
             touchPoints.forEach(function (touchPoint) {
                 var t_y = touchPoint.y + y;
+                var key = vkb.keyAt(touchPoint.x, t_y);
                 if (multiTouchArea.firstTouchId == -1) {
                     multiTouchArea.firstTouchId = touchPoint.pointId;
 
-                    //gestures c++ handler
-                    util.mousePress(touchPoint.x, t_y);
+                    // Sliding off Backspace or Enter cancels the tap, even in gesture mode.
+                    trackTerminalGesture = !key || !vkb.isEnterOrBackspace(key.currentCode);
+                    if (trackTerminalGesture)
+                        util.mousePress(touchPoint.x, t_y);
                 }
 
-                var key = vkb.keyAt(touchPoint.x, t_y);
                 if (key !== null) {
                     key.handlePress(multiTouchArea, touchPoint.x, t_y);
                     if (key.code === 0x20) {
@@ -490,7 +489,7 @@ Page {
         onUpdated: {
             touchPoints.forEach(function (touchPoint) {
                 var t_y = touchPoint.y + y;
-                if (multiTouchArea.firstTouchId === touchPoint.pointId) {
+                if (multiTouchArea.firstTouchId === touchPoint.pointId && trackTerminalGesture) {
                     //gestures c++ handler
                     util.mouseMove(touchPoint.x, t_y);
                 }
@@ -550,8 +549,8 @@ Page {
                         }
                     }
 
-                    //gestures c++ handler
-                    util.mouseRelease(touchPoint.x, t_y);
+                    if (trackTerminalGesture)
+                        util.mouseRelease(touchPoint.x, t_y);
                     multiTouchArea.firstTouchId = -1;
                 }
 

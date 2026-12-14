@@ -33,8 +33,8 @@ Rectangle {
     property bool sticky: false     // can key be stickied?
     property bool becomesSticky: false // will this become sticky after release?
     property int stickiness: 0      // current stickiness status
-    property bool passiveKey: keyboard.isPassiveKey(code)
-    property real labelOpacity: keyboard.active ? 1.0 : key.passiveKey ? 0.75 : 0.15
+    property bool prominentWhenFaded: keyboard.isNavigationKey(currentCode) || keyboard.isEnterOrBackspace(currentCode)
+    property real labelOpacity: keyboard.active ? 1.0 : (prominentWhenFaded ? 0.75 : 0.5)
     property real iconSize: Math.min(width, height)
 
     // mouse input handling
@@ -65,7 +65,7 @@ Rectangle {
         anchors.fill: parent
         visible: key.touchDown
         color: keyboard.keyHilightBgColor
-        border.width: keyboard.active ? 0 : 1
+        border.width: 1
         border.color: keyboard.keyFgColor
     }
 
@@ -211,30 +211,8 @@ Rectangle {
     }
 
     function isAutoRepeatKey() {
-        // Key values taken from qnamespace.h: https://qt.gitorious.org/qt/qt/source/src/corelib/global/qnamespace.h
-        var Key_Left = 0x01000012;
-        var Key_Up = 0x01000013;
-        var Key_Right = 0x01000014;
-        var Key_Down = 0x01000015;
-        var Key_PageUp = 0x01000016;
-        var Key_PageDown = 0x01000017;
-        // Space key is used to switch languages
-//      var Key_Space = 0x20;
-        var Key_Backspace = 0x01000003;
-        var Key_Return = 0x01000004;
-        var Key_Delete = 0x01000007;
-
-        return  code === Key_Left ||
-                code === Key_Up ||
-                code === Key_Right ||
-                code === Key_Down ||
-                code === Key_PageUp ||
-                code === Key_PageDown ||
-//              code === Key_Space ||
-                code === Key_Backspace ||
-                code === Key_Return ||
-                code === Key_Delete
-                ;
+        return keyboard.isNavigationKey(currentCode) ||
+               keyboard.isEnterOrBackspace(currentCode) || currentCode === Qt.Key_Delete;
     }
 
     function handlePress(touchArea, x, y) {
@@ -352,7 +330,10 @@ Rectangle {
         triggeredOnStart: true
         interval: 80
         onTriggered: {
-            window.vkbKeypress(currentCode, keyboard.keyModifiers);
+            if (isAutoRepeatKey())
+                window.vkbKeypress(currentCode, keyboard.keyModifiers);
+            else
+                stop();
         }
     }
 
