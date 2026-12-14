@@ -6,7 +6,7 @@ LIBS += -lutil
 
 # Update .spec file too
 VER = 1.9.18
-REL = 0.rc.1
+REL = 0.rc.180
 
 VERSION = $${VER}-$${REL}
 # This doesn't get executed anymore, for whatever reason.
