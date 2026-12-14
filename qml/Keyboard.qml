@@ -37,7 +37,6 @@ Rectangle {
     property string keyFgColor: Theme.primaryColor
     property string keyHilightBgColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
     property string backgroundColorActive: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity * 0.5)
-    property string indicatorColor: Theme.highlightBackgroundColor
 
     property bool active: false
 
@@ -109,27 +108,14 @@ Rectangle {
         }
     }
 
-    // Returns whether or not the provided key is a passive key,
-    // i.e. a key that doesn't wake up the keyboard when pressed.
-    function isPassiveKey (key) {
-        // Key values taken from qnamespace.h: https://qt.gitorious.org/qt/qt/source/src/corelib/global/qnamespace.h
-        var Key_Left = 0x01000012;
-        var Key_Up = 0x01000013;
-        var Key_Right = 0x01000014;
-        var Key_Down = 0x01000015;
-        var Key_PageUp = 0x01000016;
-        var Key_PageDown = 0x01000017;
-        var Key_Return = 0x1000004;
-        var Key_Back = 0x1000003;
-        return (key === Key_Left ||
-                key === Key_Up ||
-                key === Key_Right ||
-                key === Key_Down ||
-                key === Key_PageUp ||
-                key === Key_PageDown ||
-                key === Key_Return ||
-                key === Key_Back
-                );
+    function isNavigationKey(key) {
+        return key === Qt.Key_Left || key === Qt.Key_Right ||
+               key === Qt.Key_Up || key === Qt.Key_Down ||
+               key === Qt.Key_PageUp || key === Qt.Key_PageDown;
+    }
+
+    function isEnterOrBackspace(key) {
+        return key === Qt.Key_Return || key === Qt.Key_Enter || key === Qt.Key_Backspace;
     }
 
     function reloadLayout()
