@@ -126,6 +126,7 @@ void Terminal::setTermSize(QSize size)
     if( iTermSize != size ) {
         iMarginTop = 1;
         iMarginBottom = size.height();
+        clearSelection();
         iTermSize=size;
 
         resetTabs();
@@ -526,7 +527,8 @@ void Terminal::eraseLineAtCursor(int from, int to)
 
 void Terminal::clearAll(bool wholeBuffer)
 {
-    clearSelection();
+    if (wholeBuffer || iSelection.bottom() > 0)
+        clearSelection();
     if(wholeBuffer) {
         backBuffer().clear();
         resetBackBufferScrollPos();
@@ -1226,7 +1228,8 @@ void Terminal::scrollBack(int lines, int insertAt)
         return;
 
     lines = qMin(lines, iMarginBottom - insertAt + 1);
-    adjustSelectionPosition(lines);
+    if (iSelection.bottom() >= insertAt && iSelection.top() <= iMarginBottom)
+        clearSelection();
     --insertAt;
 
     while (buffer().size() < iMarginBottom)
@@ -1246,7 +1249,14 @@ void Terminal::scrollFwd(int lines, int removeAt)
         return;
 
     lines = qMin(lines, iMarginBottom - removeAt + 1);
-    adjustSelectionPosition(-lines);
+    const bool fullScreenScroll = !atCursor && !iUseAltScreenBuffer &&
+                                  removeAt == 1 && iMarginBottom == iTermSize.height();
+    const bool archivesRows = !iUseAltScreenBuffer && !atCursor;
+    const bool inHistory = !iSelection.isNull() && iSelection.bottom() <= 0;
+    if (!fullScreenScroll && ((iSelection.bottom() >= removeAt && iSelection.top() <= iMarginBottom) ||
+                              (archivesRows && iSelection.top() <= 0 && !inHistory)))
+        clearSelection();
+    const int count = lines;
     --removeAt;
 
     while(buffer().size() < iMarginBottom)
@@ -1264,6 +1274,22 @@ void Terminal::scrollFwd(int lines, int removeAt)
             buffer().removeAt(removeAt);
 
         lines--;
+    }
+
+    if (archivesRows && iBackBufferScrollPos > 0)
+        iBackBufferScrollPos = qMin(iBackBuffer.size(), iBackBufferScrollPos + count);
+    if (!iSelection.isNull() && (fullScreenScroll || (archivesRows && inHistory))) {
+        iSelection.translate(0, -count);
+        const int oldest = 1 - iBackBuffer.size();
+        if (iSelection.bottom() < oldest)
+            clearSelection();
+        else {
+            if (iSelection.top() < oldest)
+                iSelection.setTopLeft(QPoint(1, oldest));
+            emit selectionChanged();
+        }
+    } else if (!iSelection.isNull() && archivesRows && iBackBufferScrollPos > 0) {
+        emit selectionChanged();
     }
 }
 
@@ -1450,12 +1476,12 @@ void Terminal::scrollBackBufferFwd(int lines)
     if(iUseAltScreenBuffer || lines<=0)
         return;
 
-    clearSelection();
-
     iBackBufferScrollPos -= lines;
     if(iBackBufferScrollPos < 0)
         iBackBufferScrollPos = 0;
 
+    if (!iSelection.isNull())
+        emit selectionChanged();
     if (iRenderer) {
         iRenderer->setShowBufferScrollIndicator(iBackBufferScrollPos != 0);
         iRenderer->redraw();
@@ -1467,12 +1493,12 @@ void Terminal::scrollBackBufferBack(int lines)
     if (iUseAltScreenBuffer || lines<=0)
         return;
 
-    clearSelection();
-
     iBackBufferScrollPos += lines;
     if (iBackBufferScrollPos > iBackBuffer.size())
         iBackBufferScrollPos = iBackBuffer.size();
 
+    if (!iSelection.isNull())
+        emit selectionChanged();
     if (iRenderer) {
         iRenderer->setShowBufferScrollIndicator(iBackBufferScrollPos != 0);
         iRenderer->redraw();
@@ -1503,91 +1529,25 @@ void Terminal::copySelectionToClipboard()
 
 QString Terminal::selectedText()
 {
-    if (selection().isNull())
+    if (iSelection.isNull())
         return QString();
 
     QString text;
-    QString line;
-
-    // backbuffer
-    if (iBackBufferScrollPos > 0 && !iUseAltScreenBuffer) {
-        int lineFrom = iBackBuffer.size() - iBackBufferScrollPos + selection().top() - 1;
-        int lineTo = iBackBuffer.size() - iBackBufferScrollPos + selection().bottom() - 1;
-
-        for (int i=lineFrom; i<=lineTo; i++) {
-            if (i >= 0 && i < iBackBuffer.size()) {
-                line.clear();
-                int start = 0;
-                int end = iBackBuffer[i].size()-1;
-                if (i==lineFrom) {
-                    start = selection().left()-1;
-                }
-                if (i==lineTo) {
-                    end = selection().right()-1;
-                }
-                for (int j=start; j<=end; j++) {
-                    if (j >= 0 && j < iBackBuffer[i].size() && iBackBuffer[i][j].c.isPrint())
-                        line += iBackBuffer[i][j].c;
-                }
-                text += line.trimmed() + "\n";
-            }
-        }
+    const int lastRow = qMin(iSelection.bottom(), buffer().size());
+    for (int row = iSelection.top(); row <= lastRow; ++row) {
+        if (row != iSelection.top())
+            text += '\n';
+        const auto &rows = row <= 0 ? iBackBuffer : buffer();
+        const int index = row <= 0 ? rows.size() + row - 1 : row - 1;
+        if (index < 0 || index >= rows.size())
+            continue;
+        const auto &line = rows.at(index);
+        const int first = row == iSelection.top() ? iSelection.left() - 1 : 0;
+        const int last = row == iSelection.bottom() ? iSelection.right() : iTermSize.width();
+        for (int i = first; i < qMin(last, line.size()); ++i)
+            text += line.at(i).c;
     }
-
-    // main buffer
-    int lineFrom = selection().top()-1-iBackBufferScrollPos;
-    int lineTo = selection().bottom()-1-iBackBufferScrollPos;
-    for (int i=lineFrom; i<=lineTo; i++) {
-        if (i >= 0 && i < buffer().size()) {
-            line.clear();
-            int start = 0;
-            int end = buffer()[i].size()-1;
-            if (i==lineFrom) {
-                start = selection().left()-1;
-            }
-            if (i==lineTo) {
-                end = selection().right()-1;
-            }
-            for (int j=start; j<=end; j++) {
-                if (j >= 0 && j < buffer()[i].size() && buffer()[i][j].c.isPrint())
-                    line += buffer()[i][j].c;
-            }
-            text += line.trimmed() + "\n";
-        }
-    }
-
-    return text.trimmed();
-}
-
-void Terminal::adjustSelectionPosition(int lines)
-{
-    // adjust selection position when terminal contents move
-
-    if (iSelection.isNull() || lines==0)
-        return;
-
-    int tx = iSelection.left();
-    int ty = iSelection.top() + lines;
-    int bx = iSelection.right();
-    int by = iSelection.bottom() + lines;
-
-    if (ty<1) {
-        ty = 1;
-        tx = 1;
-    }
-    if (by>iTermSize.height()) {
-        by = iTermSize.height();
-        bx = iTermSize.width();
-    }
-    if (by<1 || ty>iTermSize.height()) {
-        clearSelection();
-        return;
-    }
-
-    iSelection = QRect(QPoint(tx,ty), QPoint(bx,by));
-
-    if (iRenderer)
-        iRenderer->redraw();
+    return text;
 }
 
 bool Terminal::selectToken(QPoint cell)
@@ -1619,26 +1579,54 @@ bool Terminal::selectToken(QPoint cell)
     return true;
 }
 
+static bool cellBefore(QPoint a, QPoint b)
+{
+    return a.y() < b.y() || (a.y() == b.y() && a.x() < b.x());
+}
+
+QPoint Terminal::selectionCell(QPoint cell) const
+{
+    return QPoint(qBound(1, cell.x(), qMax(1, iTermSize.width())),
+                  qBound(1, cell.y(), qMax(1, iTermSize.height())) - iBackBufferScrollPos);
+}
+
 void Terminal::setSelection(QPoint start, QPoint end)
 {
-    if (start.y() > end.y())
+    start = selectionCell(start);
+    end = selectionCell(end);
+    if (cellBefore(end, start))
         qSwap(start, end);
-    if (start.y() == end.y() && start.x() > end.x())
-        qSwap(start, end);
-
-    if (start.x() < 1)
-        start.rx() = 1;
-    if (start.y() < 1)
-        start.ry() = 1;
-    if (end.x() > iTermSize.width())
-        end.rx() = iTermSize.width();
-    if (end.y() > iTermSize.height())
-        end.ry() = iTermSize.height();
-
     iSelection = QRect(start, end);
-
+    emit selectionChanged();
     if (iRenderer)
         iRenderer->redraw();
+}
+
+void Terminal::moveSelectionEnd(bool start, QPoint cell)
+{
+    if (iSelection.isNull())
+        return;
+    cell = selectionCell(cell);
+    if (start)
+        iSelection.setTopLeft(cellBefore(iSelection.bottomRight(), cell) ? iSelection.bottomRight() : cell);
+    else
+        iSelection.setBottomRight(cellBefore(cell, iSelection.topLeft()) ? iSelection.topLeft() : cell);
+    emit selectionChanged();
+    if (iRenderer)
+        iRenderer->redraw();
+}
+
+void Terminal::extendSelection(QPoint cell)
+{
+    moveSelectionEnd(cellBefore(selectionCell(cell), iSelection.topLeft()), cell);
+}
+
+void Terminal::scrollSelectionView(int rows)
+{
+    if (rows > 0)
+        scrollBackBufferBack(rows);
+    else if (rows < 0)
+        scrollBackBufferFwd(-rows);
 }
 
 void Terminal::clearSelection()
@@ -1647,6 +1635,7 @@ void Terminal::clearSelection()
         return;
 
     iSelection = QRect();
+    emit selectionChanged();
 
     if (iUtil)
         iUtil->selectionFinished();
@@ -1656,5 +1645,5 @@ void Terminal::clearSelection()
 
 QRect Terminal::selection()
 {
-    return iSelection;
+    return iSelection.translated(0, iBackBufferScrollPos);
 }

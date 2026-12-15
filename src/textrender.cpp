@@ -305,6 +305,7 @@ void TextRender::setTerminal(Terminal *term)
     iFontWidth = fontMetrics.maxWidth();
     iFontDescent = fontMetrics.descent();
     iFontAscent = fontMetrics.ascent();
+    emit fontSizeChanged();
 }
 
 QFont TextRender::getFont() {
@@ -313,7 +314,7 @@ QFont TextRender::getFont() {
 
 void TextRender::updateTermSize()
 {
-    if (!iTerm)
+    if (!iTerm || iWidth <= 0 || iHeight <= 0 || iFontWidth <= 0 || iFontHeight <= 0)
         return;
 
     QSize s((iWidth-4)/iFontWidth, (iHeight-4)/iFontHeight);

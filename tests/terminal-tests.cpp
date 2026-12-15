@@ -95,6 +95,43 @@ int main(int argc, char **argv)
     check(!words.selectToken(QPoint(2, 1)) && !words.selectToken(QPoint(16, 1)),
           "skip whitespace and unpopulated cells");
 
+    Terminal emptyRows;
+    emptyRows.setTermSize(QSize(8, 4));
+    emptyRows.insertInBuffer("prompt");
+    emptyRows.setSelection(QPoint(1, 2), QPoint(8, 4));
+    check(emptyRows.selectedText().isEmpty(), "ignore rows below the populated buffer");
+
+    Terminal transcript;
+    transcript.setTermSize(QSize(16, 3));
+    transcript.insertInBuffer("  one  \r\n\r\n two");
+    transcript.setSelection(QPoint(1, 1), QPoint(4, 3));
+    const QString block("  one  \n\n two");
+    check(transcript.selectedText() == block, "preserve indentation, trailing spaces and blank rows");
+    transcript.insertInBuffer("\r\nthree");
+    check(transcript.selectedText() == block, "follow selected content into history");
+    transcript.scrollSelectionView(1);
+    check(transcript.selectedText() == block && transcript.selection().top() == 1,
+          "keep selection when browsing history");
+    transcript.moveSelectionEnd(true, QPoint(3, 1));
+    transcript.scrollSelectionView(-1);
+    transcript.extendSelection(QPoint(5, 3));
+    check(transcript.selectedText() == "one  \n\n two\nthree", "extend from history to the live screen");
+    transcript.scrollSelectionView(1);
+    transcript.extendSelection(QPoint(1, 1));
+    check(transcript.selectedText().startsWith("  one"), "extend earlier than the first endpoint");
+    transcript.insertInBuffer(QString("\r\n.").repeated(302));
+    check(transcript.selectedText() == "three", "clip the evicted start of the selection");
+    transcript.insertInBuffer("\r\n.\r\n.");
+    check(transcript.selection().isNull(), "clear a fully evicted selection");
+
+    Terminal region;
+    region.setTermSize(QSize(8, 3));
+    region.insertInBuffer("history\r\na\r\nb\r\nc");
+    region.scrollSelectionView(1);
+    region.selectToken(QPoint(2, 1));
+    region.insertInBuffer("\033[2;3r\033[2;1H\033[L\033[M\033[S");
+    check(region.selectedText() == "history", "live region edits preserve selected history");
+
     Terminal colors;
     colors.setTermSize(QSize(8, 3));
     colors.insertInBuffer("a\033[31mb\033[38;2;12;34;56mc\033[0md");

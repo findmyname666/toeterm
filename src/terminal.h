@@ -123,7 +123,10 @@ public:
     void setSelection(QPoint start, QPoint end);
     QRect selection();
     Q_INVOKABLE void clearSelection();
-    bool hasSelection();
+    Q_PROPERTY(QRect visibleSelection READ selection NOTIFY selectionChanged)
+    Q_INVOKABLE void moveSelectionEnd(bool start, QPoint cell);
+    Q_INVOKABLE void extendSelection(QPoint cell);
+    Q_INVOKABLE void scrollSelectionView(int rows);
 
     TermChar zeroChar;
 
@@ -131,6 +134,7 @@ public:
     const TerminalColor defaultBgColor{DefaultBackground};
 
 signals:
+    void selectionChanged();
     void cursorPosChanged(QPoint newPos);
     void termSizeChanged(QSize newSize);
     void displayBufferChanged();
@@ -151,7 +155,7 @@ private:
     void resetTerminal();
     void restoreAttributes(const TermAttribs &saved);
     void resetTabs();
-    void adjustSelectionPosition(int lines);
+    QPoint selectionCell(QPoint viewportCell) const;
 
     TextRender* iRenderer;
     PtyIFace* iPtyIFace;
@@ -184,6 +188,7 @@ private:
     bool sequenceTooLong = false;
     bool pendingOscTerminator = false;
     int escape;
+    // Live screen starts at row 1. History rows are numbered 0, -1, ...
     QRect iSelection;
 
     // ASCII 30 (0x1E) Record Separator - separates actions

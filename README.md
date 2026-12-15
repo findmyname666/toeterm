@@ -54,7 +54,11 @@ You can select text in live output or scrollback. Both switches below are in **S
 
 - **Double-tap to select** (`ui/doubleTapSelect`). Tap twice on `config` in `cat ~/.ssh/config` to select `~/.ssh/config`. Selection stops at whitespace or the edge of the displayed row. This works in any drag mode with the keyboard awake, faded, or switched off. Keys and the cursor highlight box keep their usual behavior. A double-tap leaves the keyboard as it was. A single tap waits briefly before waking or fading it.
 - **Drag to select a range.** Set **Drag mode** to **Select**, fade the keyboard if it is awake, and drag from the first character to the last.
-- **Copy on selection** (`ui/copyOnSelection`). By default, tap **Copy** in the top-right menu after selecting text. Turn this switch on to replace the clipboard as soon as you double-tap a word or finish a drag. You can use automatic copying with drag selection even when double-tap is off. An empty automatic selection preserves the clipboard. When copying, ToeTerm trims leading and trailing whitespace from each selected row, so copied code can lose indentation.
+- **Copy on selection** (`ui/copyOnSelection`). By default, tap **Copy** beside the selection or in the top-right menu. Turn this switch on to replace the clipboard as soon as you double-tap a word or finish a drag. You can use automatic copying with drag selection even when double-tap is off. An empty automatic selection preserves the clipboard. Copy keeps spaces, indentation and blank lines. Displayed rows are separated by newlines.
+
+Drag either round handle to adjust the selection by one character at a time. Hold a moving handle near the top or bottom of the terminal to scroll. For a longer range, tap **Extend selection here**, lift your finger, and swipe through the output as many times as needed. Tap the character where the selection should end. Tapping before the selection extends its start instead. With **Copy on selection** enabled, adjusting a handle updates the clipboard on release.
+
+You can select across the live screen and the last 300 rows of scrollback. If new output pushes part of the selection out of history, only the retained part can be copied.
 
 **Paste** in the top-right menu sends clipboard text to the active terminal. Ordinary text pastes directly. Line breaks, control characters, and text that encodes to control bytes trigger a confirmation with a preview. Cancel to leave the terminal input untouched.
 
