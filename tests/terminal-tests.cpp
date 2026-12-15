@@ -19,10 +19,50 @@ static void check(bool passed, const char *description)
         qFatal("Failed: %s", description);
 }
 
+static void checkClipboard()
+{
+    Terminal words;
+    words.setTermSize(QSize(16, 2));
+    words.insertInBuffer("a ~/.ssh/config\r\nnext");
+    QTemporaryDir config;
+    QSettings settings(QDir(config.path()).filePath("test.ini"), QSettings::IniFormat);
+    Util selectionUtil(&settings);
+    selectionUtil.setTerm(&words);
+    settings.setValue("ui/dragMode", "select");
+    settings.setValue("ui/fontSize", 12);
+    TextRender renderer;
+    renderer.setUtil(&selectionUtil);
+    renderer.setTerminal(&words);
+    selectionUtil.setRenderer(&renderer);
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    clipboard->setText("keep");
+    selectionUtil.selectToken(QPoint(9, 1));
+    check(clipboard->text() == "keep", "automatic copy defaults off");
+    settings.setValue("ui/copyOnSelection", true);
+    selectionUtil.selectToken(QPoint(9, 1));
+    check(clipboard->text() == "~/.ssh/config", "automatic copy uses the selected token");
+    selectionUtil.mousePress(10, 10);
+    selectionUtil.setAllowGestures(true);
+    selectionUtil.mouseRelease(50, 20);
+    check(clipboard->text() == "~/.ssh/config", "waking gesture handling cannot copy a stale drag");
+    const int rowY = renderer.fontHeight() * 2 - renderer.fontDescent();
+    selectionUtil.mousePress(renderer.fontWidth() * 8, rowY);
+    selectionUtil.mouseRelease(renderer.fontWidth() * 12, rowY);
+    check(clipboard->text() == "~/.ssh/config", "an empty drag preserves the clipboard");
+    selectionUtil.mousePress(renderer.fontWidth() - 2, rowY);
+    selectionUtil.mouseRelease(renderer.fontWidth() * 3 - 2, rowY);
+    check(clipboard->text() == "nex", "a completed drag copies its selected range");
+}
+
 int main(int argc, char **argv)
 {
-    qputenv("QT_QPA_PLATFORM", "offscreen");
-    QGuiApplication app(argc, argv);
+    if (argc == 2 && QByteArray(argv[1]) == "--clipboard") {
+        QGuiApplication app(argc, argv);
+        checkClipboard();
+        return 0;
+    }
+
+    QCoreApplication app(argc, argv);
     Terminal term;
     term.setTermSize(QSize(8, 3));
     term.insertInBuffer("abcdef\r\033[2C\033[2P");
@@ -54,35 +94,6 @@ int main(int argc, char **argv)
           "select a token below visible scrollback");
     check(!words.selectToken(QPoint(2, 1)) && !words.selectToken(QPoint(16, 1)),
           "skip whitespace and unpopulated cells");
-
-    QTemporaryDir config;
-    QSettings settings(QDir(config.path()).filePath("test.ini"), QSettings::IniFormat);
-    Util selectionUtil(&settings);
-    selectionUtil.setTerm(&words);
-    settings.setValue("ui/dragMode", "select");
-    settings.setValue("ui/fontSize", 12);
-    TextRender renderer;
-    renderer.setUtil(&selectionUtil);
-    renderer.setTerminal(&words);
-    selectionUtil.setRenderer(&renderer);
-    QClipboard *clipboard = app.clipboard();
-    clipboard->setText("keep");
-    selectionUtil.selectToken(QPoint(9, 1));
-    check(clipboard->text() == "keep", "automatic copy defaults off");
-    settings.setValue("ui/copyOnSelection", true);
-    selectionUtil.selectToken(QPoint(9, 1));
-    check(clipboard->text() == "~/.ssh/config", "automatic copy uses the selected token");
-    selectionUtil.mousePress(10, 10);
-    selectionUtil.setAllowGestures(true);
-    selectionUtil.mouseRelease(50, 20);
-    check(clipboard->text() == "~/.ssh/config", "waking gesture handling cannot copy a stale drag");
-    const int rowY = renderer.fontHeight() * 2 - renderer.fontDescent();
-    selectionUtil.mousePress(renderer.fontWidth() * 8, rowY);
-    selectionUtil.mouseRelease(renderer.fontWidth() * 12, rowY);
-    check(clipboard->text() == "~/.ssh/config", "an empty drag preserves the clipboard");
-    selectionUtil.mousePress(renderer.fontWidth() - 2, rowY);
-    selectionUtil.mouseRelease(renderer.fontWidth() * 3 - 2, rowY);
-    check(clipboard->text() == "nex", "a completed drag copies its selected range");
 
     Terminal colors;
     colors.setTermSize(QSize(8, 3));
