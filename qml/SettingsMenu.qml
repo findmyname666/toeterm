@@ -534,6 +534,20 @@ Page {
 
                     TextSwitch {
                         enabled: section4.expanded
+                        width: parent.width
+                        text: qsTr("Double-tap to select")
+                        checked: util.settingsValueBool("ui/doubleTapSelect")
+                        onCheckedChanged: util.setSettingsValue("ui/doubleTapSelect", checked)
+                    }
+                    TextSwitch {
+                        enabled: section4.expanded
+                        width: parent.width
+                        text: qsTr("Copy on selection")
+                        checked: util.settingsValueBool("ui/copyOnSelection")
+                        onCheckedChanged: util.setSettingsValue("ui/copyOnSelection", checked)
+                    }
+                    TextSwitch {
+                        enabled: section4.expanded
                         checked: util.settingsValueBool("ui/keyPressFeedback")
                         width: parent.width
                         text: qsTr("Keyboard feedback")

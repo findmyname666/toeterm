@@ -1,7 +1,11 @@
 #include "ptyiface.h"
 #include "terminal.h"
 
-#include <QCoreApplication>
+#include "textrender.h"
+#include "util.h"
+
+#include <QClipboard>
+#include <QGuiApplication>
 #include <QElapsedTimer>
 #include <QTimer>
 #include <cerrno>
@@ -15,8 +19,49 @@ static void check(bool passed, const char *description)
         qFatal("Failed: %s", description);
 }
 
+static void checkClipboard()
+{
+    Terminal words;
+    words.setTermSize(QSize(16, 2));
+    words.insertInBuffer("a ~/.ssh/config\r\nnext");
+    QTemporaryDir config;
+    QSettings settings(QDir(config.path()).filePath("test.ini"), QSettings::IniFormat);
+    Util selectionUtil(&settings);
+    selectionUtil.setTerm(&words);
+    settings.setValue("ui/dragMode", "select");
+    settings.setValue("ui/fontSize", 12);
+    TextRender renderer;
+    renderer.setUtil(&selectionUtil);
+    renderer.setTerminal(&words);
+    selectionUtil.setRenderer(&renderer);
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    clipboard->setText("keep");
+    selectionUtil.selectToken(QPoint(9, 1));
+    check(clipboard->text() == "keep", "automatic copy defaults off");
+    settings.setValue("ui/copyOnSelection", true);
+    selectionUtil.selectToken(QPoint(9, 1));
+    check(clipboard->text() == "~/.ssh/config", "automatic copy uses the selected token");
+    selectionUtil.mousePress(10, 10);
+    selectionUtil.setAllowGestures(true);
+    selectionUtil.mouseRelease(50, 20);
+    check(clipboard->text() == "~/.ssh/config", "waking gesture handling cannot copy a stale drag");
+    const int rowY = renderer.fontHeight() * 2 - renderer.fontDescent();
+    selectionUtil.mousePress(renderer.fontWidth() * 8, rowY);
+    selectionUtil.mouseRelease(renderer.fontWidth() * 12, rowY);
+    check(clipboard->text() == "~/.ssh/config", "an empty drag preserves the clipboard");
+    selectionUtil.mousePress(renderer.fontWidth() - 2, rowY);
+    selectionUtil.mouseRelease(renderer.fontWidth() * 3 - 2, rowY);
+    check(clipboard->text() == "nex", "a completed drag copies its selected range");
+}
+
 int main(int argc, char **argv)
 {
+    if (argc == 2 && QByteArray(argv[1]) == "--clipboard") {
+        QGuiApplication app(argc, argv);
+        checkClipboard();
+        return 0;
+    }
+
     QCoreApplication app(argc, argv);
     Terminal term;
     term.setTermSize(QSize(8, 3));
@@ -37,6 +82,18 @@ int main(int argc, char **argv)
     lineEditor.insertInBuffer("bottom\r\033[M");
     check(lineEditor.currentLine().isEmpty(), "delete a line at the bottom margin");
     check(lineEditor.backBuffer().size() == 1, "line deletion preserves scrollback");
+
+    Terminal words;
+    words.setTermSize(QSize(16, 2));
+    words.insertInBuffer("a ~/.ssh/config\r\nnext\r\nlast");
+    words.scrollBackBufferBack(1);
+    check(words.selectToken(QPoint(9, 1)) && words.selection() == QRect(3, 1, 13, 1),
+          "select a path in visible scrollback");
+    check(words.selectedText() == "~/.ssh/config", "copy the selected path");
+    check(words.selectToken(QPoint(2, 2)) && words.selection() == QRect(1, 2, 4, 1),
+          "select a token below visible scrollback");
+    check(!words.selectToken(QPoint(2, 1)) && !words.selectToken(QPoint(16, 1)),
+          "skip whitespace and unpopulated cells");
 
     Terminal colors;
     colors.setTermSize(QSize(8, 3));

@@ -20,6 +20,7 @@
 */
 
 import QtQuick 2.0
+import "TerminalTaps.js" as TerminalTaps
 import TextRender 1.0
 import Sailfish.Silica 1.0
 import Nemo.Notifications 1.0
@@ -42,6 +43,7 @@ Page {
 
     onStatusChanged: {
         if(status === PageStatus.Active) {
+            multiTouchArea.doubleTapSelect = util.settingsValueBool("ui/doubleTapSelect");
             allowedOrientations = (parseInt(util.settingsValue("ui/allowedOrientations")) & Orientation.All)
             lineView.anchorToTop = util.settingsValueBool("ui/dockLineviewToTop")
             fadeTimer.interval = util.settingsValue("ui/keyboardFadeOutDelay")
@@ -461,19 +463,59 @@ Page {
         property int firstTouchId: -1
         property bool trackTerminalGesture: false
         property var pressedKeys: ({})
+        property bool doubleTapSelect: false
+        property var taps: new TerminalTaps.Sequence()
+        readonly property real tapDistance: Math.max(12, 16 * window.pixelRatio)
+
+        Timer {
+            id: singleTap
+            interval: 350
+            onTriggered: multiTouchArea.toggleKeyboard()
+        }
+
+        function toggleKeyboard() {
+            if (vkb.active)
+                window.sleepVKB();
+            else if (util.settingsValue("ui/dragMode") !== "select")
+                window.wakeVKB();
+        }
+
+        function terminalArea(y) {
+            return (!vkb.visible || y < vkb.y) &&
+                    !(lineView.visible && y >= lineView.y && y < lineView.y + lineView.height);
+        }
+
+        Connections {
+            target: page
+            onStatusChanged: {
+                if (page.status !== PageStatus.Active)
+                    multiTouchArea.taps.cancel(singleTap);
+            }
+        }
+
         property real spaceXswipe;
         property int spaceTouchId: -1
         onPressed: {
             touchPoints.forEach(function (touchPoint) {
                 var t_y = touchPoint.y + y;
-                var key = vkb.keyAt(touchPoint.x, t_y);
+                var key = vkb.visible ? vkb.keyAt(touchPoint.x, t_y) : null;
                 if (multiTouchArea.firstTouchId == -1) {
                     multiTouchArea.firstTouchId = touchPoint.pointId;
+
+                    if (Object.keys(pressedKeys).length === 0) {
+                        var eligible = doubleTapSelect && terminalArea(t_y);
+                        if (taps.press(eligible, touchPoint.x, t_y, Date.now(), tapDistance, singleTap))
+                            toggleKeyboard();
+                        if (eligible && vkb.active && fadeTimer.running)
+                            fadeTimer.restart();
+                    }
 
                     // Sliding off Backspace or Enter cancels the tap, even in gesture mode.
                     trackTerminalGesture = !key || !vkb.isEnterOrBackspace(key.currentCode);
                     if (trackTerminalGesture)
                         util.mousePress(touchPoint.x, t_y);
+                } else {
+                    taps.cancel(singleTap);
                 }
 
                 if (key !== null) {
@@ -491,9 +533,10 @@ Page {
         onUpdated: {
             touchPoints.forEach(function (touchPoint) {
                 var t_y = touchPoint.y + y;
-                if (multiTouchArea.firstTouchId === touchPoint.pointId && trackTerminalGesture) {
-                    //gestures c++ handler
-                    util.mouseMove(touchPoint.x, t_y);
+                if (multiTouchArea.firstTouchId === touchPoint.pointId) {
+                    taps.move(terminalArea(t_y), touchPoint.x, t_y, tapDistance);
+                    if (trackTerminalGesture && !taps.tracking)
+                        util.mouseMove(touchPoint.x, t_y);
                 }
 
                 var key = multiTouchArea.pressedKeys[touchPoint.pointId];
@@ -521,6 +564,7 @@ Page {
             });
         }
         onCanceled: {
+            taps.cancel(singleTap);
             for (var pointId in pressedKeys) {
                 var key = pressedKeys[pointId];
                 if (key)
@@ -536,20 +580,19 @@ Page {
                 var t_y = touchPoint.y + y;
                 var t_y2 = touchPoint.startY + y;
                 if (multiTouchArea.firstTouchId === touchPoint.pointId) {
-                    // Toggle keyboard wake-up when tapping outside the keyboard, but:
-                    //   - only when not scrolling (y-diff < 20 pixels)
-                    //   - not in select mode, as it would be hard to select text
-                    if (t_y < vkb.y && t_y2 < vkb.y &&
-                            Math.abs(t_y - t_y2) < 20) {
-                        if (vkb.active) {
-                            window.sleepVKB();
-                        } else if (util.settingsValue("ui/dragMode") !== "select") {
-                            window.wakeVKB();
-                        }
+                    taps.move(terminalArea(t_y), touchPoint.x, t_y, tapDistance);
+                    var action = taps.release(Date.now(), touchPoint.x, t_y, singleTap);
+                    if (action === "double") {
+                        util.selectToken(textrender.cellAt(mapToItem(textrender, touchPoint.x, t_y)));
+                    } else if (action === "single") {
+                        toggleKeyboard();
+                    } else if (action === "drag") {
+                        if ((!doubleTapSelect || !terminalArea(t_y2)) &&
+                                t_y < vkb.y && t_y2 < vkb.y && Math.abs(t_y - t_y2) < 20)
+                            toggleKeyboard();
+                        if (trackTerminalGesture)
+                            util.mouseRelease(touchPoint.x, t_y);
                     }
-
-                    if (trackTerminalGesture)
-                        util.mouseRelease(touchPoint.x, t_y);
                     multiTouchArea.firstTouchId = -1;
                 }
 
