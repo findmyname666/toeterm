@@ -32,7 +32,7 @@ Rectangle {
     property int keyModifiers: 0
     property Key resetSticky: null
     property Key currentStickyPressed: null
-    property Key currentKeyPressed: null
+    property Key previewKey: null
 
     property string keyFgColor: Theme.primaryColor
     property string keyHilightBgColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
@@ -93,17 +93,30 @@ Rectangle {
         keyboardLoader.sourceComponent = keyboardContents;
     }
 
-    onCurrentKeyPressedChanged: {
-        if(     currentKeyPressed && currentKeyPressed !== null &&
-                currentKeyPressed.currentLabel.length === 1 &&
-                currentKeyPressed.currentLabel !== " " &&
-                active) {
-            visualKeyFeedbackRect.text = currentKeyPressed.currentLabel
-            var mappedCoord = window.mapFromItem(currentKeyPressed, 0, 0);
-            visualKeyFeedbackRect.newX = mappedCoord.x - (visualKeyFeedbackRect.width-currentKeyPressed.width)/2
-            visualKeyFeedbackRect.newY = mappedCoord.y - currentKeyPressed.height*1.5
+    onActiveChanged: {
+        if (!active && previewKey)
+            hideKeyPreview(previewKey);
+    }
+
+    function showKeyPreview(key) {
+        if (multiTouchArea.spaceTouchId !== -1)
+            return;
+        if (active && key.currentLabel.length === 1 && key.currentLabel !== " ") {
+            previewKey = key;
+            visualKeyFeedbackRect.text = key.currentLabel;
+            var mappedCoord = window.mapFromItem(key, 0, 0);
+            visualKeyFeedbackRect.newX = mappedCoord.x - (visualKeyFeedbackRect.width-key.width)/2;
+            visualKeyFeedbackRect.newY = mappedCoord.y - key.height*1.5;
             visualKeyFeedbackRect.visible = true;
         } else {
+            previewKey = null;
+            visualKeyFeedbackRect.visible = false;
+        }
+    }
+
+    function hideKeyPreview(key) {
+        if (previewKey === key) {
+            previewKey = null;
             visualKeyFeedbackRect.visible = false;
         }
     }
@@ -120,6 +133,8 @@ Rectangle {
 
     function reloadLayout()
     {
+        if (previewKey)
+            hideKeyPreview(previewKey);
         resetSticky = null;
         keyModifiers = 0;
         var ret = keyLoader.loadLayout(util.settingsValue("ui/keyboardLayout"));

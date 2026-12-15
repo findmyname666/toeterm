@@ -223,7 +223,7 @@ Rectangle {
         touchDown = true;
         minimumHighlight.restart();
 
-        keyboard.currentKeyPressed = key;
+        keyboard.showKeyPreview(key);
         util.keyPressFeedback();
 
         if (isAutoRepeatKey()) {
@@ -263,8 +263,8 @@ Rectangle {
         keyRepeatStarter.stop();
         keyRepeatTimer.stop();
         touchDown = false;
-        if (keyboard.currentKeyPressed === key)
-            keyboard.currentKeyPressed = null;
+        if (!minimumHighlight.running)
+            keyboard.hideKeyPreview(key);
     }
 
     function handleCancel() {
@@ -321,6 +321,10 @@ Rectangle {
     Timer {
         id: minimumHighlight
         interval: 80
+        onTriggered: {
+            if (!key.touchDown)
+                keyboard.hideKeyPreview(key);
+        }
     }
 
     Timer {
