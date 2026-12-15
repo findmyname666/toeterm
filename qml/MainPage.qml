@@ -462,7 +462,7 @@ Page {
         property bool trackTerminalGesture: false
         property var pressedKeys: ({})
         property real spaceXswipe;
-        property bool spacePressed: false;
+        property int spaceTouchId: -1
         onPressed: {
             touchPoints.forEach(function (touchPoint) {
                 var t_y = touchPoint.y + y;
@@ -477,11 +477,13 @@ Page {
                 }
 
                 if (key !== null) {
-                    key.handlePress(multiTouchArea, touchPoint.x, t_y);
-                    if (key.code === 0x20) {
+                    if (key.code === 0x20 && spaceTouchId === -1) {
+                        if (vkb.previewKey)
+                            vkb.hideKeyPreview(vkb.previewKey);
                         spaceXswipe = touchPoint.x;
-                        spacePressed = true;
+                        spaceTouchId = touchPoint.pointId;
                     }
+                    key.handlePress(multiTouchArea, touchPoint.x, t_y);
                 }
                 multiTouchArea.pressedKeys[touchPoint.pointId] = key;
             });
@@ -495,29 +497,26 @@ Page {
                 }
 
                 var key = multiTouchArea.pressedKeys[touchPoint.pointId];
-                if (key !== null) {
-                    if (!key.handleMove(multiTouchArea, touchPoint.x, t_y)) {
-                        // This means that the user swiped out of the current key.
-                        // Find the new key in that position and make it the currently
-                        // highlighted key.
-                        key = vkb.keyAt(touchPoint.x, t_y);
-                        if (key !== null) {
-                            if (!spacePressed) {
-                                key.handlePress(multiTouchArea, touchPoint.x, t_y);
-                            } else if (keyLoader.availableLayouts().length > 1) {
-                                if (Math.abs(spaceXswipe - touchPoint.x) > 50) {
-                                    setLayoutSwitcherText(vkb.getLayoutNameAtPos(spaceXswipe < touchPoint.x - 50 ? -1 : 1));
-                                    if (!visualKeyFeedbackRect.visible) {
-                                        showLayoutSwitcher(multiTouchArea.pressedKeys[touchPoint.pointId]);
-                                    }
-                                } else {
-                                    setLayoutSwitcherText(util.settingsValue("ui/keyboardLayout"));
-                                }
-                            }
+                if (!key)
+                    return;
+                if (spaceTouchId === touchPoint.pointId) {
+                    var hoveredKey = vkb.keyAt(touchPoint.x, t_y);
+                    if (hoveredKey !== key)
+                        key.handleCancel();
+                    var dx = touchPoint.x - spaceXswipe;
+                    if (hoveredKey && keyLoader.availableLayouts().length > 1) {
+                        if (Math.abs(dx) > 50) {
+                            setLayoutSwitcherText(vkb.getLayoutNameAtPos(dx > 0 ? -1 : 1));
+                            showLayoutSwitcher(key);
+                        } else if (visualKeyFeedbackRect.visible) {
+                            setLayoutSwitcherText(util.settingsValue("ui/keyboardLayout"));
                         }
-                        delete multiTouchArea.pressedKeys[touchPoint.pointId];
-                        multiTouchArea.pressedKeys[touchPoint.pointId] = key;
                     }
+                } else if (!key.handleMove(multiTouchArea, touchPoint.x, t_y)) {
+                    key = vkb.keyAt(touchPoint.x, t_y);
+                    if (key)
+                        key.handlePress(multiTouchArea, touchPoint.x, t_y);
+                    pressedKeys[touchPoint.pointId] = key;
                 }
             });
         }
@@ -529,7 +528,7 @@ Page {
             }
             pressedKeys = ({});
             firstTouchId = -1;
-            spacePressed = false;
+            spaceTouchId = -1;
             visualKeyFeedbackRect.visible = false;
         }
         onReleased: {
@@ -555,19 +554,23 @@ Page {
                 }
 
                 var key = multiTouchArea.pressedKeys[touchPoint.pointId];
-                if (key !== null) {
-                    if (spacePressed) {
-                        if (keyLoader.availableLayouts().length > 1) {
-                            if (spaceXswipe < touchPoint.x - 50) {
-                                vkb.nextLayout();
-                            } else if (spaceXswipe > touchPoint.x + 50) {
-                                vkb.prevLayout();
-                            }
-                        }
-                        key.handleRelease(multiTouchArea, touchPoint.x, t_y, Math.abs(spaceXswipe - touchPoint.x) > 50);
-                        spacePressed = false;
-                        visualKeyFeedbackRect.visible = false;
-                    } else key.handleRelease(multiTouchArea, touchPoint.x, t_y);
+                if (spaceTouchId === touchPoint.pointId) {
+                    var dx = touchPoint.x - spaceXswipe;
+                    var swiped = Math.abs(dx) > 50;
+                    var switchLayout = swiped && vkb.keyAt(touchPoint.x, t_y) &&
+                                       keyLoader.availableLayouts().length > 1;
+                    if (key)
+                        key.handleRelease(multiTouchArea, touchPoint.x, t_y, swiped);
+                    spaceTouchId = -1;
+                    visualKeyFeedbackRect.visible = false;
+                    if (switchLayout) {
+                        if (dx > 0)
+                            vkb.nextLayout();
+                        else
+                            vkb.prevLayout();
+                    }
+                } else if (key) {
+                    key.handleRelease(multiTouchArea, touchPoint.x, t_y);
                 }
                 delete multiTouchArea.pressedKeys[touchPoint.pointId];
             });
