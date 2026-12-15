@@ -63,7 +63,7 @@ Rectangle {
     Rectangle {
         id: highlightedBackground
         anchors.fill: parent
-        visible: key.touchDown
+        visible: key.touchDown || minimumHighlight.running
         color: keyboard.keyHilightBgColor
         border.width: 1
         border.color: keyboard.keyFgColor
@@ -221,6 +221,7 @@ Rectangle {
         pressMouseY = y;
 
         touchDown = true;
+        minimumHighlight.restart();
 
         keyboard.currentKeyPressed = key;
         util.keyPressFeedback();
@@ -270,6 +271,7 @@ Rectangle {
         if (!touchDown)
             return;
 
+        minimumHighlight.stop();
         clearPressFeedback();
         if (sticky) {
             becomesSticky = false;
@@ -281,6 +283,9 @@ Rectangle {
     }
 
     function handleRelease(touchArea, x, y, passKey) {
+        var releasedOnKey = vkb.keyAt(x, y) === key;
+        if (!releasedOnKey || passKey)
+            minimumHighlight.stop();
         clearPressFeedback();
 
         if (sticky && !becomesSticky) {
@@ -288,7 +293,7 @@ Rectangle {
             keyboard.currentStickyPressed = null;
         }
 
-        if (vkb.keyAt(x, y) === key) {
+        if (releasedOnKey) {
             util.keyReleaseFeedback();
 
             if (key.sticky && key.becomesSticky) {
@@ -310,6 +315,12 @@ Rectangle {
                 keyboard.currentStickyPressed = null;
             }
         }
+    }
+
+    // Let quick taps remain visible across screen updates without delaying input.
+    Timer {
+        id: minimumHighlight
+        interval: 80
     }
 
     Timer {
