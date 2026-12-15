@@ -36,6 +36,7 @@
 Util::Util(QSettings *settings, QString version, QObject *parent) :
     QObject(parent),
     iAllowGestures(false),
+    gesturePressed(false),
     newSelection(true),
     iVersionString(version),
     iSettings(settings),
@@ -148,7 +149,8 @@ void Util::clearNotifications()
 }
 
 void Util::mousePress(float eventX, float eventY) {
-    if(!iAllowGestures)
+    gesturePressed = iAllowGestures;
+    if (!gesturePressed)
         return;
 
     dragOrigin = QPointF(eventX, eventY);
@@ -159,7 +161,7 @@ void Util::mousePress(float eventX, float eventY) {
 void Util::mouseMove(float eventX, float eventY) {
     QPointF eventPos(eventX, eventY);
 
-    if(!iAllowGestures)
+    if (!gesturePressed || !iAllowGestures)
         return;
 
     if(settingsValue("ui/dragMode")=="scroll") {
@@ -178,7 +180,10 @@ void Util::mouseRelease(float eventX, float eventY) {
     QPointF eventPos(eventX, eventY);
     const int reqDragLength = 140;
 
-    if(!iAllowGestures)
+    if (!gesturePressed)
+        return;
+    gesturePressed = false;
+    if (!iAllowGestures)
         return;
 
     if(settingsValue("ui/dragMode")=="gestures") {
@@ -198,8 +203,27 @@ void Util::mouseRelease(float eventX, float eventY) {
     }
     else if(settingsValue("ui/dragMode")=="select" && iRenderer) {
         selectionHelper(eventPos);
-        selectionFinished();
+        if (!newSelection)
+            finishNewSelection();
+        else
+            selectionFinished();
     }
+}
+
+void Util::selectToken(QPoint cell)
+{
+    if (iTerm->selectToken(cell))
+        finishNewSelection();
+}
+
+void Util::finishNewSelection()
+{
+    if (settingsValueBool("ui/copyOnSelection")) {
+        const QString text = iTerm->selectedText();
+        if (!text.isEmpty())
+            QGuiApplication::clipboard()->setText(text);
+    }
+    selectionFinished();
 }
 
 void Util::selectionHelper(QPointF scenePos)

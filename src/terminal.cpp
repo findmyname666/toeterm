@@ -1498,8 +1498,13 @@ void Terminal::copySelectionToClipboard()
     if (selection().isNull())
         return;
 
-    QClipboard *cb = QGuiApplication::clipboard();
-    cb->clear();
+    QGuiApplication::clipboard()->setText(selectedText());
+}
+
+QString Terminal::selectedText()
+{
+    if (selection().isNull())
+        return QString();
 
     QString text;
     QString line;
@@ -1551,9 +1556,7 @@ void Terminal::copySelectionToClipboard()
         }
     }
 
-    // fprintf(stderr, "%s\n", text.trimmed().toUtf8().constData());
-
-    cb->setText(text.trimmed());
+    return text.trimmed();
 }
 
 void Terminal::adjustSelectionPosition(int lines)
@@ -1585,6 +1588,35 @@ void Terminal::adjustSelectionPosition(int lines)
 
     if (iRenderer)
         iRenderer->redraw();
+}
+
+bool Terminal::selectToken(QPoint cell)
+{
+    if (cell.x() < 1 || cell.x() > iTermSize.width() ||
+        cell.y() < 1 || cell.y() > iTermSize.height())
+        return false;
+
+    const int row = cell.y() - 1 - (iUseAltScreenBuffer ? 0 : iBackBufferScrollPos);
+    const auto &rows = row < 0 ? iBackBuffer : buffer();
+    const int index = row < 0 ? rows.size() + row : row;
+    if (index < 0 || index >= rows.size())
+        return false;
+
+    const auto &line = rows.at(index);
+    const int width = qMin(line.size(), iTermSize.width());
+    auto inToken = [&](int x) {
+        return x >= 0 && x < width && line.at(x).c.isPrint() && !line.at(x).c.isSpace();
+    };
+    int left = cell.x() - 1;
+    int right = left;
+    if (!inToken(left))
+        return false;
+    while (inToken(left - 1))
+        --left;
+    while (inToken(right + 1))
+        ++right;
+    setSelection(QPoint(left + 1, cell.y()), QPoint(right + 1, cell.y()));
+    return true;
 }
 
 void Terminal::setSelection(QPoint start, QPoint end)

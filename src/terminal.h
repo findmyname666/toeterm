@@ -106,6 +106,7 @@ public:
     Q_INVOKABLE bool preparePaste(const QString &text);
     Q_INVOKABLE void finishPaste(bool accepted);
     Q_INVOKABLE void copySelectionToClipboard();
+    QString selectedText();
     Q_INVOKABLE const QStringList grabURLsFromBuffer();
 
     Q_INVOKABLE QList<QObject *> getActions();
@@ -118,6 +119,7 @@ public:
     int backBufferScrollPos() { return iBackBufferScrollPos; }
     void resetBackBufferScrollPos();
 
+    bool selectToken(QPoint cell);
     void setSelection(QPoint start, QPoint end);
     QRect selection();
     Q_INVOKABLE void clearSelection();

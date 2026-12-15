@@ -345,6 +345,8 @@ void defaultSettings(QSettings* settings)
         { "ui/dragMode", "scroll" },  // "gestures, "scroll", "select" ("off" would also be ok)
         { "ui/fontFamily", "monospace" },
         { "ui/fontSize", 11 }, // TODO: make this relative to screen size
+        { "ui/doubleTapSelect", false },
+        { "ui/copyOnSelection", false },
         { "ui/keyboardFadeOutDelay", 4000 },
         { "ui/keyboardLayout", "english" }, // lowercase
         { "ui/keyPressFeedback", true },

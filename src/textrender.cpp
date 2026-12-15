@@ -342,6 +342,15 @@ QPoint TextRender::cursorPixelPos()
     return charsToPixels(iTerm->cursorPos());
 }
 
+QPoint TextRender::cellAt(QPointF localPos)
+{
+    const QPoint origin = charsToPixels(QPoint(1, 1));
+    if (iFontWidth <= 0 || iFontHeight <= 0 || localPos.x() < origin.x() || localPos.y() < origin.y())
+        return QPoint();
+    return QPoint(int((localPos.x() - origin.x()) / iFontWidth) + 1,
+                  int((localPos.y() - origin.y()) / iFontHeight) + 1);
+}
+
 QPoint TextRender::charsToPixels(QPoint pos)
 {
     return QPoint(2+(pos.x()-1)*iFontWidth, (pos.y()-1)*iFontHeight+iFontDescent+1);
