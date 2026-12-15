@@ -620,6 +620,20 @@ Page {
         }
     }
 
+    SelectionControls {
+        id: selectionControls
+        z: 25
+        renderer: textrender
+        width: parent.width
+        y: lineView.visible && lineView.anchorToTop ? lineView.height : 0
+        height: Math.max(0, (lineView.visible && !lineView.anchorToTop ? lineView.y :
+                            vkb.visible ? vkb.y : parent.height) - y)
+        Connections {
+            target: page
+            onStatusChanged: if (page.status !== PageStatus.Active) selectionControls.extending = false
+        }
+    }
+
     // Top right corner light item.
     // Inspired by /usr/lib/qt5/qml/Sailfish/Silica/TextSwitch.qml
     Item {

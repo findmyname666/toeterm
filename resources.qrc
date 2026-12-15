@@ -8,6 +8,7 @@
         <file>qml/Lineview.qml</file>
         <file>qml/Main.qml</file>
         <file>qml/MainPage.qml</file>
+        <file>qml/SelectionControls.qml</file>
         <file>qml/TerminalTaps.js</file>
         <file>qml/Paste.js</file>
         <file>qml/SettingsMenu.qml</file>

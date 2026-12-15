@@ -60,6 +60,7 @@ public:
 
     void bellAlert();
     void selectionFinished();
+    Q_INVOKABLE void finishNewSelection();
     Q_INVOKABLE void selectToken(QPoint cell);
 
     bool allowGestures() { return iAllowGestures; }
@@ -93,7 +94,6 @@ private:
     bool scrollBackBuffer(QPointF now, QPointF last);
     void doGesture(PanGesture gesture);
     void clearNotifications();
-    void finishNewSelection();
     void selectionHelper(QPointF scenePos);
 
     QPointF dragOrigin;

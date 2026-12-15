@@ -58,6 +58,7 @@ public:
     bool showBufferScrollIndicator() { return iShowBufferScrollIndicator; }
     void setShowBufferScrollIndicator(bool s) { if(iShowBufferScrollIndicator!=s) { iShowBufferScrollIndicator=s; emit showBufferScrollIndicatorChanged(); } }
 
+    Q_INVOKABLE QPoint charsToPixels(QPoint pos);
     Q_INVOKABLE QPoint cellAt(QPointF localPos);
     Q_INVOKABLE QPoint cursorPixelPos();
     Q_INVOKABLE QSize cursorPixelSize();
@@ -85,15 +86,14 @@ private:
     void paintFromBuffer(QPainter* painter, QList<QList<TermChar> >& buffer, int from, int to, int &y);
     void drawBgFragment(QPainter* painter, int x, int y, int width, TermChar style);
     void drawTextFragment(QPainter* painter, int x, int y, QString text, TermChar style);
-    QPoint charsToPixels(QPoint pos);
 
-    int iWidth;
-    int iHeight;
+    int iWidth = 0;
+    int iHeight = 0;
     QFont iFont;
-    int iFontWidth;
-    int iFontHeight;
-    int iFontDescent;
-    int iFontAscent;
+    int iFontWidth = 0;
+    int iFontHeight = 0;
+    int iFontDescent = 0;
+    int iFontAscent = 0;
     bool iShowBufferScrollIndicator;
 
     Terminal *iTerm;
