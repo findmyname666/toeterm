@@ -4,6 +4,7 @@ import Sailfish.Silica 1.0
 Item {
     id: controls
     property Item renderer
+    property color previewBackground: "black"
     property rect selection: term.visibleSelection
     property bool extending: false
     readonly property int cellWidth: renderer.fontWidth
@@ -168,6 +169,51 @@ Item {
             text: qsTr("Extend selection here")
             width: Math.min(Theme.itemSizeMedium * 4, controls.width * 0.68)
             onClicked: controls.extending = true
+        }
+    }
+
+    // Sample the painted terminal only while a handle is held. The finger
+    // positions the lens, but the selected cell determines its contents.
+    Loader {
+        id: lens
+        readonly property bool first: pointer.handle === 0
+        readonly property point boundary: first ? controls.start : controls.end
+        readonly property real rowCenter: boundary.y + (first ? cellHeight / 2 : -cellHeight / 2)
+        readonly property real gap: knob * 1.5
+        active: controls.visible && pointer.pressed && pointer.handle >= 0 &&
+                cellWidth > 0 && cellHeight > 0 && width > 4 && height > 4 &&
+                rowCenter + cellHeight / 2 > 0 && rowCenter - cellHeight / 2 < controls.height
+        width: Math.min(controls.width, Math.max(Theme.itemSizeMedium * 3, cellWidth * 20))
+        height: Math.min(controls.height / 2, cellHeight * 4 + 4)
+        x: Math.max(0, Math.min(controls.width - width, boundary.x - width / 2))
+        y: {
+            var above = pointer.mouseY - gap - height
+            var below = pointer.mouseY + gap
+            if (above >= 0) return Math.min(controls.height - height, above)
+            if (below + height <= controls.height) return Math.max(0, below)
+            return pointer.mouseY < controls.height / 2 ? controls.height - height : 0
+        }
+
+        sourceComponent: Rectangle {
+            color: controls.previewBackground
+            border.width: 2
+            border.color: Theme.highlightColor
+            ShaderEffectSource {
+                anchors.fill: parent
+                anchors.margins: parent.border.width
+                sourceItem: controls.renderer
+                sourceRect: Qt.rect(lens.boundary.x - width / 4,
+                                    lens.rowCenter + controls.y - controls.renderer.y - height / 4,
+                                    width / 2, height / 2)
+                smooth: false
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 4
+                height: Math.min(parent.height - 4, cellHeight * 2)
+                color: "white"
+                border.color: "black"
+            }
         }
     }
 }

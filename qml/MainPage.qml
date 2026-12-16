@@ -624,6 +624,7 @@ Page {
         id: selectionControls
         z: 25
         renderer: textrender
+        previewBackground: bgDraw.color
         width: parent.width
         y: lineView.visible && lineView.anchorToTop ? lineView.height : 0
         height: Math.max(0, (lineView.visible && !lineView.anchorToTop ? lineView.y :
