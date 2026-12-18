@@ -75,6 +75,11 @@ def package_candidate(candidate, env):
     if env["GITHUB_REF_NAME"] != env["DEFAULT_BRANCH"] or occupied:
         release += f".{number}"
 
+    revision = package_revision(repo, sha, spec, release, f"Package PR #{number} from {sha}")
+    return {"revision": revision, "tag": f"v{version}-{release}"}
+
+
+def packaging_files(sha, spec, release):
     files = []
     for path, content, pattern, replacement in [
         ("rpm/toeterm.spec", spec, r"^Release:[^\n]*", f"Release:    {release}"),
@@ -86,16 +91,20 @@ def package_candidate(candidate, env):
             raise ValueError(f"Expected one release field in {path} at {sha}")
         files.append({"path": path, "type": "blob", "mode": "100644", "content": updated})
 
+    return files
+
+
+def package_revision(repo, sha, spec, release, message):
+    files = packaging_files(sha, spec, release)
     # Upload objects without creating a branch. The tag action attaches the ref.
     tree = create_object(repo, "trees", {"base_tree": git("rev-parse", sha + "^{tree}"),
                                          "tree": files})
     identity = {"name": "github-actions[bot]",
                 "email": "41898282+github-actions[bot]@users.noreply.github.com",
                 "date": git("show", "-s", "--format=%cI", sha)}
-    revision = create_object(repo, "commits", {"tree": tree, "parents": [sha],
-                             "message": f"Package PR #{number} from {sha}",
-                             "author": identity, "committer": identity})
-    return {"revision": revision, "tag": f"v{version}-{release}"}
+    return create_object(repo, "commits", {"tree": tree, "parents": [sha],
+                                          "message": message,
+                                          "author": identity, "committer": identity})
 
 
 def prepare(env):
