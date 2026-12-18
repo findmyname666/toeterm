@@ -64,17 +64,27 @@ def create_object(repo, kind, payload):
         input=json.dumps(payload), text=True))["sha"]
 
 
+def read_spec(revision):
+    return subprocess.check_output(
+        ["git", "show", f"{revision}:rpm/toeterm.spec"], text=True)
+
+
 def package_candidate(candidate, env):
     sha, number = candidate["revision"], candidate["pr"]
     repo = env["GITHUB_REPOSITORY"]
     height = git("rev-list", "--first-parent", "--count", sha)
     release = f"0.rc.{height}"
-    spec = subprocess.check_output(["git", "show", f"{sha}:rpm/toeterm.spec"], text=True)
+    spec = read_spec(sha)
     version = re.search(r"^Version:[ \t]*(\S+)", spec, re.MULTILINE)[1]
     occupied = git("tag", "--list", f"v{version}-{release}", f"v{version}-rc.{height}")
     if env["GITHUB_REF_NAME"] != env["DEFAULT_BRANCH"] or occupied:
         release += f".{number}"
 
+    revision = package_revision(repo, sha, spec, release, f"Package PR #{number} from {sha}")
+    return {"revision": revision, "tag": f"v{version}-{release}"}
+
+
+def packaging_files(sha, spec, release):
     files = []
     for path, content, pattern, replacement in [
         ("rpm/toeterm.spec", spec, r"^Release:[^\n]*", f"Release:    {release}"),
@@ -86,16 +96,20 @@ def package_candidate(candidate, env):
             raise ValueError(f"Expected one release field in {path} at {sha}")
         files.append({"path": path, "type": "blob", "mode": "100644", "content": updated})
 
+    return files
+
+
+def package_revision(repo, sha, spec, release, message):
+    files = packaging_files(sha, spec, release)
     # Upload objects without creating a branch. The tag action attaches the ref.
     tree = create_object(repo, "trees", {"base_tree": git("rev-parse", sha + "^{tree}"),
                                          "tree": files})
     identity = {"name": "github-actions[bot]",
                 "email": "41898282+github-actions[bot]@users.noreply.github.com",
                 "date": git("show", "-s", "--format=%cI", sha)}
-    revision = create_object(repo, "commits", {"tree": tree, "parents": [sha],
-                             "message": f"Package PR #{number} from {sha}",
-                             "author": identity, "committer": identity})
-    return {"revision": revision, "tag": f"v{version}-{release}"}
+    return create_object(repo, "commits", {"tree": tree, "parents": [sha],
+                                          "message": message,
+                                          "author": identity, "committer": identity})
 
 
 def prepare(env):
