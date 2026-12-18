@@ -64,12 +64,17 @@ def create_object(repo, kind, payload):
         input=json.dumps(payload), text=True))["sha"]
 
 
+def read_spec(revision):
+    return subprocess.check_output(
+        ["git", "show", f"{revision}:rpm/toeterm.spec"], text=True)
+
+
 def package_candidate(candidate, env):
     sha, number = candidate["revision"], candidate["pr"]
     repo = env["GITHUB_REPOSITORY"]
     height = git("rev-list", "--first-parent", "--count", sha)
     release = f"0.rc.{height}"
-    spec = subprocess.check_output(["git", "show", f"{sha}:rpm/toeterm.spec"], text=True)
+    spec = read_spec(sha)
     version = re.search(r"^Version:[ \t]*(\S+)", spec, re.MULTILINE)[1]
     occupied = git("tag", "--list", f"v{version}-{release}", f"v{version}-rc.{height}")
     if env["GITHUB_REF_NAME"] != env["DEFAULT_BRANCH"] or occupied:

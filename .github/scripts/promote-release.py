@@ -9,6 +9,7 @@ import subprocess
 
 packaging = runpy.run_path(str(Path(__file__).with_name("prepare-releases.py")))
 git = packaging["git"]
+read_spec = packaging["read_spec"]
 
 
 def api(repo, path, *args):
@@ -33,11 +34,6 @@ def previous_stable(repo, version):
                 if key < (version_tuple(version), 1):
                     prior.append((key, release["tag_name"]))
     return max(prior)[1] if prior else None
-
-
-def read_spec(revision):
-    return subprocess.check_output(
-        ["git", "show", f"{revision}:rpm/toeterm.spec"]).decode("utf-8")
 
 
 def check_packaging_commit(revision, parent, release):
