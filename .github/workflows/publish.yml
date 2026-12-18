@@ -123,6 +123,32 @@ jobs:
             if [[ "$RELEASE_TAG" == *-0.rc.* ]]; then
               flags+=(--prerelease)
             fi
+            prerelease=false
+            if [[ "$RELEASE_TAG" == *-0.rc.* ]]; then
+              prerelease=true
+            fi
+            # Compare versions numerically because candidates can publish out of order.
+            previous_tag=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+              jq -r --arg tag "$RELEASE_TAG" --argjson rc "$prerelease" '
+                def parts:
+                  capture("^v(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)-(?:(?:0\\.)?rc\\.(?<rc>[0-9]+(?:\\.[0-9]+)*)|(?<stable>[1-9][0-9]*))$")
+                  | .version |= (split(".") | map(tonumber))
+                  | .rc |= ((. // "") | split(".") | map(tonumber))
+                  | .stable |= ((. // "0") | tonumber);
+                def order: [.version, .stable, .rc];
+                ($tag | parts) as $target
+                | [.[][] | select(.draft == false) | . as $release
+                   | (.tag_name | parts)
+                   | select(order < ($target | order))
+                   | select(if $release.prerelease
+                            then $rc and .stable == 0 and .version == $target.version
+                            else .stable > 0 end)
+                   | .tag = $release.tag_name]
+                | max_by(order) | .tag // empty
+              ')
+            if [[ -n "$previous_tag" ]]; then
+              flags+=(--notes-start-tag "$previous_tag")
+            fi
             gh release create "$RELEASE_TAG" "${flags[@]}"
           fi
           gh release upload "$RELEASE_TAG" --clobber dist/*

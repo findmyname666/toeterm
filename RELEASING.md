@@ -10,3 +10,5 @@ git push origin refs/tags/v1.9.18-1
 ```
 
 The stable tag rebuilds the RPMs and publishes them with their checksums and matching source. RPM orders release `1` above `0.rc.N`. Set the next application version before starting another candidate cycle after a stable release.
+
+Stable release notes cover changes since the previous published stable release. The first stable release uses GitHub’s cumulative notes. Candidates compare against the previous published candidate for the same version, or the previous stable release at the start of a new cycle.
