@@ -26,7 +26,7 @@ def packaging_files(sha, spec, release):
     for path, content, pattern, replacement in [
         ("rpm/toeterm.spec", spec, r"^Release:[^\n]*", f"Release:    {release}"),
         ("toeterm.pro", subprocess.check_output(["git", "show", f"{sha}:toeterm.pro"], text=True),
-         r"^REL = [^\n]*", f"REL = {release}"),
+         r"^REL[ \t]*=[^\n]*", f"REL = {release}"),
     ]:
         updated, count = re.subn(pattern, replacement, content, flags=re.MULTILINE)
         if count != 1:
