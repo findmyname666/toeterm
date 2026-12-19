@@ -46,5 +46,9 @@
   ],
   "test_command": "node --test",
   "qmake_project": "toeterm.pro",
-  "spec_release_spaces": 4
+  "spec_release_spaces": 4,
+  "allow_candidate_suffix": true,
+  "allow_direct_candidates": true,
+  "allow_extended_manual_tags": true,
+  "required_paths": "/usr/bin/toeterm\n/usr/share/applications/toeterm.desktop\n/usr/share/icons/hicolor/86x86/apps/toeterm.png\n/usr/share/icons/hicolor/108x108/apps/toeterm.png\n/usr/share/icons/hicolor/128x128/apps/toeterm.png\n/usr/share/icons/hicolor/172x172/apps/toeterm.png"
 }

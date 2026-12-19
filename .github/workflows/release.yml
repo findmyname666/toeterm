@@ -7,34 +7,11 @@ on:
 permissions:
   contents: read
 
-defaults:
-  run:
-    shell: bash
-
 jobs:
-  prepare:
+  release:
     if: github.event.deleted == false
-    runs-on: ubuntu-24.04
-    outputs:
-      packages: ${{ steps.reserve.outputs.packages }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - id: reserve
-        run: python3 .github/scripts/prepare-releases.py
-
-  publish:
-    needs: prepare
-    if: needs.prepare.outputs.packages != '[]'
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        candidate: ${{ fromJSON(needs.prepare.outputs.packages) }}
-    uses: ./.github/workflows/publish.yml
-    with:
-      revision: ${{ matrix.candidate.revision }}
-      tag: ${{ matrix.candidate.tag }}
+      id-token: write
+      attestations: write
+    uses: findmyname666/sailfish-app-template/.github/workflows/release-stable.yml@28b011782731b0d5ba7fa9edd75d0c7970abe268

@@ -10,4 +10,4 @@ permissions:
 
 jobs:
   checks:
-    uses: ./.github/workflows/test.yml
+    uses: findmyname666/sailfish-app-template/.github/workflows/check-app.yml@28b011782731b0d5ba7fa9edd75d0c7970abe268
