@@ -16,6 +16,6 @@ jobs:
       pull-requests: read
       id-token: write
       attestations: write
-    uses: findmyname666/sailfish-app-template/.github/workflows/release-candidates.yml@785849ee3b7f3c0b46b76cd4395cb7a41b249ab4
+    uses: findmyname666/sailfish-app-template/.github/workflows/release-candidates.yml@df06192020eea2df8def91a02e01f47d6a6f5b08
     with:
       preview: ${{ github.event_name == 'workflow_dispatch' }}
