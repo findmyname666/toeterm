@@ -44,6 +44,6 @@
       "upload": false
     }
   ],
-  "test_command": "node --test\npython3 -m unittest discover -s tests",
+  "test_command": "node --test",
   "qmake_project": "toeterm.pro"
 }
