@@ -56,3 +56,14 @@ jobs:
           {"arch": "armv7hl", "version": "5.1.0.11", "digest": "sha256:31ba115546972af3630f4690acc204a4e09701358ae39be1883ca70e0eadda86", "upload": true},
           {"arch": "aarch64", "version": "5.2.0.15", "digest": "sha256:e7c4379393b17ee63d7f7443ce9930c315a61fdb2e732016346ccbe8c934435e", "upload": false}
         ]
+
+  rpm-builds:
+    name: RPM builds
+    needs: build
+    if: always()
+    runs-on: ubuntu-24.04
+    env:
+      BUILD_RESULT: ${{ needs.build.result }}
+    steps:
+      - name: Require every RPM target to pass
+        run: test "$BUILD_RESULT" = success
