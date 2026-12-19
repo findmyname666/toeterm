@@ -1,6 +1,7 @@
 name: Application CI
 
 on:
+  pull_request:
   push:
     branches: ['**']
 

@@ -1,21 +1,6 @@
 name: Test and build
 
 on:
-  pull_request:
-    paths:
-      - 'src/**'
-      - 'qml/**'
-      - 'data/**'
-      - 'icons/**'
-      - 'images/**'
-      - 'translations/**'
-      - 'rpm/**'
-      - '*.pro'
-      - '*.qrc'
-      - '*.desktop'
-      - 'LICENSE'
-      - 'tests/**'
-      - '!tests/test_*.py'
   workflow_call:
     inputs:
       artifact_prefix:
