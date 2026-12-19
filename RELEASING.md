@@ -7,3 +7,5 @@ Repository administrators can promote a published candidate from **Actions → P
 The workflow uses the selected candidate as the source, sets both RPM release fields to `1`, and runs the normal package and publication checks. For version 1.9.18 the stable tag is `v1.9.18-1`. To retry a failed promotion, run all jobs or start a new run so GitHub checks administrator permissions again. Set the next application version before starting another candidate cycle after a stable release.
 
 Stable release notes cover changes since the previous published stable release. The first stable release uses GitHub’s cumulative notes. Candidates compare against the previous published candidate for the same version, or the previous stable release at the start of a new cycle.
+
+The publisher is shared with My Timer through the Sailfish app template. Each release includes the RPMs, matching source and SHA256 checksums.
