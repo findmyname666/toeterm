@@ -1,0 +1,21 @@
+name: Prerelease
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidates:
+    if: github.event_name == 'workflow_dispatch' || (!github.event.deleted && !github.event.created)
+    permissions:
+      contents: write
+      pull-requests: read
+      id-token: write
+      attestations: write
+    uses: findmyname666/sailfish-app-template/.github/workflows/release-candidates.yml@28b011782731b0d5ba7fa9edd75d0c7970abe268
+    with:
+      preview: ${{ github.event_name == 'workflow_dispatch' }}

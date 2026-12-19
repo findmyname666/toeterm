@@ -16,60 +16,12 @@ permissions:
   contents: read
 
 jobs:
-  authorize:
-    outputs:
-      attempt: ${{ steps.permissions.outputs.attempt }}
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Require repository administrators on the default branch
-        id: permissions
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
-        run: |
-          if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
-            echo "Run the promotion workflow from the default branch." >&2
-            exit 1
-          fi
-          for user in "$GITHUB_ACTOR" "$TRIGGERING_ACTOR"; do
-            if ! permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$user/permission" --jq .permission) ||
-               [[ "$permission" != admin ]]; then
-              echo "Only repository administrators can run or rerun promotions." >&2
-              exit 1
-            fi
-          done
-          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-
-  prepare:
-    needs: authorize
-    # Failed-job reruns can reuse outputs from a successful earlier attempt.
-    if: needs.authorize.outputs.attempt == github.run_attempt
-    runs-on: ubuntu-24.04
+  promote:
     permissions:
       contents: write
-    outputs:
-      tag: ${{ steps.promotion.outputs.tag }}
-      revision: ${{ steps.promotion.outputs.revision }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Verify the candidate and prepare the stable release
-        id: promotion
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CANDIDATE_TAG: ${{ inputs.candidate }}
-          PREVIEW: ${{ inputs.preview }}
-        run: python3 .github/scripts/promote-release.py
-
-  publish:
-    needs: [authorize, prepare]
-    if: ${{ !inputs.preview && needs.authorize.outputs.attempt == github.run_attempt }}
-    permissions:
-      contents: write
-    uses: ./.github/workflows/publish.yml
+      id-token: write
+      attestations: write
+    uses: findmyname666/sailfish-app-template/.github/workflows/release-stable.yml@28b011782731b0d5ba7fa9edd75d0c7970abe268
     with:
-      revision: ${{ needs.prepare.outputs.revision }}
-      tag: ${{ needs.prepare.outputs.tag }}
+      candidate: ${{ inputs.candidate }}
+      preview: ${{ inputs.preview }}
