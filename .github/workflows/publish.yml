@@ -68,7 +68,7 @@ jobs:
     needs: build
     permissions:
       contents: write
-    uses: findmyname666/sailfish-app-template/.github/workflows/publish-release.yml@0e8db68a1d10b05aa44256047a755f30fe7422f9
+    uses: findmyname666/sailfish-app-template/.github/workflows/publish-release.yml@809f2654f6b3cedabf847f8a94cc1d402102ce00
     with:
       revision: ${{ inputs.revision }}
       tag: ${{ inputs.tag }}
