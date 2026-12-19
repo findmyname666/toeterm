@@ -8,4 +8,4 @@ The workflow uses the selected candidate as the source, sets both RPM release fi
 
 Stable release notes cover changes since the previous published stable release. The first stable release uses GitHub’s cumulative notes. Candidates compare against the previous published candidate for the same version, or the previous stable release at the start of a new cycle.
 
-The publisher is shared with My Timer through the Sailfish app template. Each release includes the RPMs, matching source and SHA256 checksums.
+The Sailfish app template runs the prerelease process. ToeTerm’s watched paths, qmake release field, tests, and build targets are in `.github/sailfish-release.json`. Run **Actions → Prerelease → Run workflow** to preview unpublished candidates for a branch. The preview creates no tags or releases. Each release includes the RPMs, matching source and SHA256 checksums.
